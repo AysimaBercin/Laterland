@@ -81,7 +81,7 @@ textarea{resize:vertical;min-height:54px}.row2{display:grid;grid-template-column
 .tag{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.55);color:#3b2f4a;margin-top:6px}
 .lesson{font-size:12px;text-align:left;background:rgba(255,255,255,.5);border-radius:12px;padding:8px 12px;margin:0 0 10px}
 .lesson b{font-family:'Space',sans-serif;font-size:12px;display:block;color:#2e7d4f}
-.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .acts button{display:flex;flex-direction:row;justify-content:center;align-items:center;gap:6px;min-height:36px;border:0;background:var(--card);border-radius:8px;cursor:pointer;font-size:12px;font-weight:600;padding:6px 2px;box-shadow:0 3px 0 var(--line)}
 .acts button b{font-size:12px}.acts button svg{width:20px;height:20px}
 .acts button[aria-pressed=true]{background:color-mix(in srgb,var(--flame) 22%,var(--card))}
@@ -255,7 +255,6 @@ footer{padding:26px max(5vw,16px);font-size:12px;color:var(--mut);text-align:cen
 <a href="#ekip" data-tab="ekip" aria-label="Proje ve ekip"><span class="longLabel">Proje ve&nbsp;</span>ekip</a>
 </nav>
 <div class="rightNav"><button class="balance" aria-label="Mum haklarım" data-help title="Mum haklarım"><svg class="pix" viewBox="0 0 24 24" aria-hidden="true" shape-rendering="crispEdges"><path fill="#ff9742" d="M11 1h2v3h2v5H9V5h2z"/><path fill="#fff48c" d="M11 5h2v4h-2z"/><path fill="#de9051" d="M7 11h10v9h3v2H4v-2h3z"/><path fill="#ffe0a2" d="M7 11h8v9H7z"/><path fill="#fff5dc" d="M7 11h9v2h-3v3h-2v-3H7z"/></svg><b id="bal">–</b><span>mum</span></button>
-<button id="sound" aria-label="Gece seslerini aç" aria-pressed="false" title="Gece sesleri"><svg class="lineIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/></svg><span aria-hidden="true">×</span></button>
 </div>
 </div></header>
 <header class="hero tabp" data-panel="gom" id="anasayfa">
@@ -428,7 +427,7 @@ footer{padding:26px max(5vw,16px);font-size:12px;color:var(--mut);text-align:cen
   <div class="people"><div class="person"><b>Aysima Berçin</b><span>Büyük Veri Analistliği</span><small>Fikir, tasarım, geliştirme ve test</small></div></div>
 <p class="techinfo">Node.js · PostgreSQL · Open-Meteo · Nager.Date</p>
 </div></section>
-<section class="band device" aria-labelledby="hDev"><div class="wrap"><details><summary id="hDev">Başka cihazda devam et (üyelik gerekmez)</summary>
+<section class="device devmini" aria-labelledby="hDev"><div class="wrap"><details><summary id="hDev">Başka cihazda devam et</summary>
   <p>Mum hakkın ve diriltme planların bu tarayıcıya atanmış rastgele bir kodla saklanır. Kodunu not al; başka bir cihazda girersen kaldığın yerden devam edersin. Kodunu kimseyle paylaşma.</p>
   <p class="code"><code id="myCode"></code> <button type="button" class="seemore" id="cpCode">Kopyala</button></p>
   <form id="rcForm" class="rc"><input id="rcIn" maxlength="64" placeholder="Başka cihazdaki kodunu yapıştır" aria-label="Kurtarma kodu"><button class="seemore" type="submit">Bu kodla devam et</button></form>
@@ -451,8 +450,8 @@ const ICON = {
   flower: '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="var(--moss)"><circle cx="12" cy="6" r="3.2"/><circle cx="7.5" cy="9.5" r="3.2"/><circle cx="16.5" cy="9.5" r="3.2"/><circle cx="9.5" cy="14" r="3.2"/><circle cx="14.5" cy="14" r="3.2"/></g><circle cx="12" cy="10.5" r="2.4" fill="#f2c94c"/><path d="M12 16v6" stroke="var(--moss)" stroke-width="2"/></svg>',
   metoo: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21V11l4-8c1.5 0 2.5 1 2.2 2.6L12.5 9H19a2 2 0 0 1 2 2.3l-1.3 7.5A2.6 2.6 0 0 1 17.2 21Z M3 11h3v10H3Z" fill="currentColor"/></svg>'
 };
-const LABEL = { candle: 'Mum yak', flower: 'Çiçek bırak' };
-const FIELD = { candle: 'candles', flower: 'flowers' };
+const LABEL = { candle: 'Mum yak', flower: 'Çiçek bırak', metoo: 'Ben de' };
+const FIELD = { candle: 'candles', flower: 'flowers', metoo: 'metoo' };
 
 let showAll = false, graves = [], sort = 'new', seen = new Set(), first = true;
 let mine = {};
@@ -505,12 +504,13 @@ function stone(g) {
     ${g.revived ? `<div class="rv">${Number(g.revived)} kişi yeniden başladı · ${Number(g.revived_done) || 0} kişi ilk adımı attı${g.revived_broken ? ' · ' + Number(g.revived_broken) + ' kişi mezarı kırdı' : ''}</div>` : ''}
     </div><div class="base">${GRASS}</div>
     <div class="acts">${acts}</div>
+    <p class="rep"><button type="button" data-report="${esc(g.id)}">Uygunsuz içerik bildir</button></p>
   </article>`;
 }
 
 function gardenStone(g) {
   const name = esc(g.title), id = esc(g.id);
-  const reactions = ['candle','flower'].map(k => `<button data-id="${id}" data-k="${k}" aria-label="${LABEL[k]} · ${name}" title="${LABEL[k]}" aria-pressed="${!!mine[g.id+k]}">${sprites[k]} ${Number(g[FIELD[k]])||0}</button>`).join('');
+  const reactions = ['candle','flower','metoo'].map(k => `<button data-id="${id}" data-k="${k}" aria-label="${LABEL[k]} · ${name}" title="${k === 'metoo' ? 'Ben de: bu bana da oldu' : LABEL[k]}" aria-pressed="${!!mine[g.id+k]}">${sprites[k] || ICON[k]} ${Number(g[FIELD[k]])||0}</button>`).join('');
   return `<article class="grave gardenStone" data-id="${id}">
   <button type="button" class="stone c${hue(g.id)}" aria-label="${name} mezarını aç">
     <span class="face" aria-hidden="true"><i></i><i></i><b></b><b></b><s></s></span>
@@ -650,7 +650,7 @@ function updateOpenReaction(g,k) {
   const count = Number(g[FIELD[k]]) || 0;
   button.querySelector('b').textContent = count;
   button.setAttribute('aria-label',LABEL[k]+': '+count);
-  if (k==='flower') button.setAttribute('aria-pressed','true');
+  if (k!=='candle') button.setAttribute('aria-pressed','true');
 }
 async function onAct(e) {
   const b = e.target.closest('button[data-k]'); if (!b) return;
@@ -669,6 +669,15 @@ async function onAct(e) {
 }
 $('grid').addEventListener('click', e => { if (e.target.closest('button[data-k]')) return onAct(e); const c = e.target.closest('.grave'); if (c) { openModal(c.dataset.id); if(e.target.closest('.revLink')) ($('rvStep') || $('rvGoPlan'))?.focus(); } });
 $('mBody').addEventListener('click', onAct);
+// Bildir: ilk dokunuşta onay sorar, ikincide gönderir. 3 farklı kişi bildirirse taş listeden gizlenir.
+$('mBody').addEventListener('click', async e => {
+  const b = e.target.closest('[data-report]'); if (!b) return;
+  if (mine[b.dataset.report + 'rep']) { toast('Bu taşı zaten bildirdin.'); return; }
+  if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Emin misin? Bildirmek için tekrar dokun'; return; }
+  b.disabled = true;
+  try { const x = await api('/api/graves/' + encodeURIComponent(b.dataset.report) + '/bildir', { reason: 'uygunsuz' }); mine[b.dataset.report + 'rep'] = 1; saveMine(); b.textContent = 'Bildirildi'; toast(x.hidden ? 'Teşekkürler. Bu taş birkaç kez bildirildiği için gizlendi.' : 'Teşekkürler, bildirimin alındı.'); if (x.hidden) { closeModal(); refresh(); } }
+  catch (err) { b.disabled = false; toast(err.message); }
+});
 let openId = null, lastFocus = null;
 function wrapText(ctx, text, x, y, maxW, lh, maxLines) {
   const words = String(text).split(' '); let line = '', lines = [];
@@ -880,8 +889,8 @@ async function loadAnalytics() {
 async function loadMine() {
   try {
     MINE = (await api('/api/mine')).graves || [];
-    $('mineSum').textContent = MINE.length ? 'Bu tarayıcıdan gömdüğün işler. Her birini ayrı paylaşabilirsin.' : 'Henüz bir iş gömmedin. Gömdüğün işler burada listelenir.';
-    $('mine').innerHTML = MINE.map(g => `<li><div class="ph"><div><b>${esc(g.title)}</b><span>${g.kind === 'failed' ? 'Denendi, olmadı' : 'Yarım kaldı'}, ${Number(g.candles) || 0} mum, ${Number(g.flowers) || 0} çiçek</span></div><button type="button" class="shp" data-gshare="${esc(g.id)}">Paylaş</button></div></li>`).join('');
+    $('mineSum').textContent = MINE.length ? 'Bu tarayıcıdan gömdüğün işler. Düzenleyebilir, silebilir ya da paylaşabilirsin.' : 'Henüz bir iş gömmedin. Gömdüğün işler burada listelenir.';
+    $('mine').innerHTML = MINE.map(g => `<li><div class="ph"><div><b>${esc(g.title)}</b><span>${g.kind === 'failed' ? 'Denendi, olmadı' : 'Yarım kaldı'}, ${Number(g.candles) || 0} mum, ${Number(g.flowers) || 0} çiçek</span></div><div class="mbtns"><button type="button" class="shp" data-gedit="${esc(g.id)}">Düzenle</button><button type="button" class="shp" data-gdel="${esc(g.id)}">Sil</button><button type="button" class="shp" data-gshare="${esc(g.id)}">Paylaş</button></div></div></li>`).join('');
   } catch (e) {}
 }
 function showModal(html) {
@@ -949,7 +958,28 @@ function breakScene(p, total) {
   document.addEventListener('keydown', esc1); document.body.appendChild(el); document.body.style.overflow = 'hidden'; setTimeout(() => el.querySelector('[data-bs=share]').focus({ preventScroll: true }), 6900);
 }
 function celebrate(p, total) { breakScene(p, total); }
-$('mine').addEventListener('click', e => { const b = e.target.closest('[data-gshare]'); if (!b) return; const g = MINE.find(x => x.id === b.dataset.gshare); if (g) shareGrave(g); });
+$('mine').addEventListener('click', async e => {
+  const sh = e.target.closest('[data-gshare]'); if (sh) { const g = MINE.find(x => x.id === sh.dataset.gshare); if (g) shareGrave(g); return; }
+  const del = e.target.closest('[data-gdel]');
+  if (del) {
+    if (!del.dataset.sure) { del.dataset.sure = '1'; del.textContent = 'Emin misin? Tekrar dokun'; return; }
+    del.disabled = true;
+    try { await api('/api/graves/' + encodeURIComponent(del.dataset.gdel) + '/sil', {}); toast('Taş kaldırıldı.'); loadPlans(); refresh(); } catch (err) { del.disabled = false; toast(err.message); }
+    return;
+  }
+  const ed = e.target.closest('[data-gedit]');
+  if (ed) {
+    const g = MINE.find(x => x.id === ed.dataset.gedit); if (!g) return;
+    const li = ed.closest('li'); if (li.querySelector('.gedit')) return;
+    li.insertAdjacentHTML('beforeend', `<form class="gedit"><label>Ne gömüldü<input name="title" maxlength="60" value="${esc(g.title)}"></label><label>Mezar taşı yazısı<textarea name="epitaph" maxlength="120">${esc(g.epitaph)}</textarea></label><label>Çıkarılan ders<textarea name="lesson" maxlength="120">${esc(g.lesson || '')}</textarea></label><div class="mbtns"><button type="button" class="shp" data-cancel>Vazgeç</button><button class="shp" type="submit">Kaydet</button></div></form>`);
+    return;
+  }
+  if (e.target.closest('[data-cancel]')) e.target.closest('.gedit').remove();
+});
+$('mine').addEventListener('submit', async e => {
+  e.preventDefault(); const f = e.target, id = f.closest('li').querySelector('[data-gedit]').dataset.gedit;
+  try { await api('/api/graves/' + encodeURIComponent(id) + '/duzenle', { title: f.title.value, epitaph: f.epitaph.value, lesson: f.lesson.value }); toast('Taş güncellendi.'); loadPlans(); refresh(); } catch (err) { toast(err.message); }
+});
 $('plans').addEventListener('change', e => {
   const sel = e.target.closest('[data-rtime]'); if (!sel) return;
   try { localStorage.setItem('mezarlik-saat', sel.value); } catch (err) {}
@@ -1259,26 +1289,6 @@ for(let i=0;i<35;i++){
   pt.style.cssText='left:'+seed(i,10)*100+'%;top:'+seed(i,11)*92+'%;animation-delay:-'+seed(i,12)*8+'s;animation-duration:'+(4+seed(i,13)*5)+'s';
   sky.appendChild(pt);
 }
-let audioCtx, chime;
-$('sound').onclick=async()=>{
-  try {
-    if(!audioCtx) audioCtx=new AudioContext();
-    const on=$('sound').getAttribute('aria-pressed')!=='true';
-    if(on) {
-      await audioCtx.resume();
-      const ring=()=>{
-        const o=audioCtx.createOscillator(), g=audioCtx.createGain(), t=audioCtx.currentTime;
-        o.frequency.value=[220,329.63,440,493.88,554.37,659.25][Math.floor(Math.random()*6)];
-        g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.035,t+.22);g.gain.exponentialRampToValueAtTime(.0001,t+4);
-        o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+4.1);
-      };
-      ring();chime=setInterval(ring,1700);
-    } else {clearInterval(chime);await audioCtx.suspend();}
-    $('sound').setAttribute('aria-pressed',String(on));
-    $('sound').setAttribute('aria-label',on?'Gece seslerini kapat':'Gece seslerini aç');
-    $('sound').querySelector('span').textContent=on?'))':'×';
-  }catch{toast('Bu tarayıcı ses çalamıyor.');}
-};
 // Zamanı kalan saniyeler yerine bitiş anından hesapla. Arka planda sekme yavaşlasa da süre korunur.
 let focusId=null,remaining=300,deadline=0,tickId;
 function drawClock(){

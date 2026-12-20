@@ -66,3 +66,17 @@ test('Ana sayfanın görseli, yazı tipleri ve betikleri hazır',async()=>{
     await res.arrayBuffer();
   }
 });
+test('Sahibi taşını düzenler ve siler, başkası yapamaz; 3 bildirim taşı gizler', async () => {
+  const g = await api('graves', { ...grave, title: 'Silinecek taş' }, 201, 'sahip-kisi-1');
+  await api('graves/' + g.id + '/duzenle', { title: 'Başkası', epitaph: 'x', lesson: '' }, 404, 'yabanci-kisi');
+  assert.equal((await api('graves/' + g.id + '/duzenle', { title: 'Yeni ad', epitaph: '', lesson: 'Ders' }, 200, 'sahip-kisi-1')).title, 'Yeni ad');
+  await api('graves/' + g.id + '/sil', {}, 404, 'yabanci-kisi');
+  await api('graves/' + g.id + '/sil', {}, 200, 'sahip-kisi-1');
+  assert.ok(!(await api('graves')).some(x => x.id === g.id));
+  const h = await api('graves', { ...grave, title: 'Bildirilecek taş' }, 201, 'sahip-kisi-2');
+  for (const v of ['bildiren-1', 'bildiren-2']) assert.equal((await api('graves/' + h.id + '/bildir', { reason: 'uygunsuz' }, 200, v)).hidden, false);
+  await api('graves/' + h.id + '/bildir', {}, 200, 'bildiren-1');
+  assert.equal((await api('graves/' + h.id + '/bildir', {}, 200, 'bildiren-3')).hidden, true);
+  assert.ok(!(await api('graves')).some(x => x.id === h.id));
+  assert.equal((await api('graves/' + h.id + '/metoo', {}, 200, 'bildiren-4')).metoo, 1);
+});

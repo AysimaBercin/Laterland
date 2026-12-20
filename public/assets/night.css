@@ -275,3 +275,8 @@ input,select,textarea{font-size:16px}.panel .row2 input,.panel .row2 select{padd
 
 .mast .sections a:focus:not(:focus-visible){outline:none}
 .mast .sections a:focus-visible{outline-offset:2px;border-radius:4px}
+
+.rep{margin:8px 0 0;text-align:center}.rep button{background:none;border:0;color:var(--mut,#9aa3b8);font-size:12px;text-decoration:underline;cursor:pointer;min-height:32px}
+.mbtns{display:flex;gap:6px;flex-wrap:wrap}.gedit{display:grid;gap:8px;margin-top:10px}.gedit label{display:grid;gap:4px;font-size:13px}
+.devmini{padding:8px 4vw 0}.devmini details{max-width:640px;margin:0 auto;font-size:13px;background:none;box-shadow:none;padding:0;text-align:center}.devmini summary{font-weight:600;color:var(--mut,#9aa3b8);min-height:32px}
+.devmini details{border:0!important;padding:0!important}.devmini summary{justify-content:center;gap:6px;font-size:13px}.devmini summary:after{margin-left:0}.mbox .acts{gap:8px}

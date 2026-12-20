@@ -1,4 +1,4 @@
-# Erteleme Mezarlığı
+# Laterland
 
 Yarım bıraktığın projeleri, alışkanlıkları ve hedefleri komik bir mezar taşı yazısıyla "gömdüğün", başkalarının mum yakıp çiçek bıraktığı dinamik bir web uygulaması.
 

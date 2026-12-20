@@ -1,4 +1,4 @@
-// Erteleme Mezarlığı — Node.js (bağımlılık: pg) + PostgreSQL
+// Laterland — Node.js (bağımlılık: pg) + PostgreSQL
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -338,7 +338,7 @@ function reminderPlan(p, time, now = Date.now()) {
   return { start: stamp(first), end: stamp(end), rrule };
 }
 function reminderText(p, site) {
-  return { title: 'Dirilt: ' + (p.title || 'ilk adım'), details: `Bugünkü küçük adımın: ${p.step}\nYaptıysan günü işaretle: ${site}#planlar\nErteleme Mezarlığı` };
+  return { title: 'Dirilt: ' + (p.title || 'ilk adım'), details: `Bugünkü küçük adımın: ${p.step}\nYaptıysan günü işaretle: ${site}#planlar\nLaterland` };
 }
 function googleLink(p, time, site) {
   const r = reminderPlan(p, time), t = reminderText(p, site);
@@ -353,7 +353,7 @@ function icsFold(line) { // RFC 5545: satırlar 75 baytı geçmez, devamı boşl
 }
 function reminderIcs(p, time, site) {
   const r = reminderPlan(p, time), t = reminderText(p, site);
-  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Erteleme Mezarligi//Dirilt//TR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Laterland//Dirilt//TR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
     'BEGIN:VTIMEZONE', 'TZID:Europe/Istanbul', 'BEGIN:STANDARD', 'DTSTART:19700101T000000', 'TZOFFSETFROM:+0300', 'TZOFFSETTO:+0300', 'TZNAME:+03', 'END:STANDARD', 'END:VTIMEZONE',
     'BEGIN:VEVENT', `UID:${p.id}-${time.replace(':', '')}@erteleme-mezarligi`, `DTSTAMP:${stamp(new Date())}Z`,
     `DTSTART;TZID=Europe/Istanbul:${r.start}`, `DTEND;TZID=Europe/Istanbul:${r.end}`, `RRULE:${r.rrule}`,
@@ -509,6 +509,6 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-store.init().then(() => server.listen(PORT, process.env.HOST || '0.0.0.0', () => console.log('Erteleme Mezarlığı açık: http://localhost:' + PORT)))
+store.init().then(() => server.listen(PORT, process.env.HOST || '0.0.0.0', () => console.log('Laterland açık: http://localhost:' + PORT)))
   .catch(e => { console.error('Veritabanı başlatılamadı', e); process.exit(1); });
 module.exports = server;

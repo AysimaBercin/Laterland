@@ -427,11 +427,6 @@ footer{padding:26px max(5vw,16px);font-size:12px;color:var(--mut);text-align:cen
   <div class="people"><div class="person"><b>Aysima Berçin</b><span>Büyük Veri Analistliği</span><small>Fikir, tasarım, geliştirme ve test</small></div></div>
 <p class="techinfo">Node.js · PostgreSQL · Open-Meteo · Nager.Date</p>
 </div></section>
-<section class="device devmini" aria-labelledby="hDev"><div class="wrap"><details><summary id="hDev">Başka cihazda devam et</summary>
-  <p>Mum hakkın ve diriltme planların bu tarayıcıya atanmış rastgele bir kodla saklanır. Kodunu not al; başka bir cihazda girersen kaldığın yerden devam edersin. Kodunu kimseyle paylaşma.</p>
-  <p class="code"><code id="myCode"></code> <button type="button" class="seemore" id="cpCode">Kopyala</button></p>
-  <form id="rcForm" class="rc"><input id="rcIn" maxlength="64" placeholder="Başka cihazdaki kodunu yapıştır" aria-label="Kurtarma kodu"><button class="seemore" type="submit">Bu kodla devam et</button></form>
-</details></div></section>
 <footer>Laterland · YZ destekli kodlama dersi projesi · Node.js + PostgreSQL · Burada kimse yargılanmaz. Uğurlanan her işten bir ders kalır.<br>Gizlilik: Üyelik ve kişisel veri istenmez. İsim alanı isteğe bağlıdır; mum hakkı için tarayıcına rastgele bir kimlik atanır, kötüye kullanımı önlemek için IP adresi yalnızca anlık olarak bellekte tutulur, kaydedilmez. <a href="/gizlilik">Gizlilik ve aydınlatma metni</a><br>Hava durumu: Open-Meteo. Resmî tatiller: Nager.Date.</footer>
 <div class="modal" id="modal" hidden><div class="mbox" role="dialog" aria-modal="true" aria-label="Mezar taşı ayrıntısı"><button type="button" class="mclose" id="mClose" aria-label="Kapat">×</button><div id="mBody"></div></div></div>
 <div class="ask" id="ask" hidden><div class="askbox" role="alertdialog" aria-modal="true" aria-labelledby="askH" aria-describedby="askText"><h3 id="askH">İlk mumun</h3><p id="askText"></p><div class="askb"><button type="button" class="seemore" id="askNo">Vazgeç</button><button type="button" class="btn" id="askYes">Mumu yak</button></div></div></div>
@@ -1268,15 +1263,6 @@ $('igStory').addEventListener('click', async () => {
 });
 api('/api/me').then(m => setBal(m.candles)).catch(() => {});
 if (currentPanel!=='planlar') loadPlans();
-$('myCode').textContent = VID;
-$('cpCode').addEventListener('click', () => navigator.clipboard.writeText(VID).then(() => toast('Kod kopyalandı.'), () => toast('Kopyalanamadı, kodu elle seç.')));
-$('rcForm').addEventListener('submit', e => {
-  e.preventDefault(); const v = $('rcIn').value.trim();
-  if (!/^[a-zA-Z0-9-]{8,64}$/.test(v)) { toast('Kod geçersiz.'); return; }
-  focusId=null;resetClock(); VID = v; try { localStorage.setItem('mezarlik-ziyaretci', v); } catch (err) {}
-  $('myCode').textContent = v; $('rcIn').value = '';
-  api('/api/me').then(m => setBal(m.candles)).catch(() => {}); loadPlans(); toast('Bu cihazda kaldığın yerden devam ediyorsun.');
-});
 const initialSection = location.hash;
 refresh().then(()=>{
   if (location.hash === initialSection && ['#ekip','#buyuk','#taslar'].includes(initialSection))

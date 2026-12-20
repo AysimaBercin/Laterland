@@ -421,13 +421,13 @@ footer{padding:26px max(5vw,16px);font-size:12px;color:var(--mut);text-align:cen
   </div>
 </section>
 
-<section class="band team" id="ekip" aria-labelledby="hTeam"><div class="wrap">
+<section class="band team tabp" data-panel="ekip" id="ekip" aria-labelledby="hTeam" hidden><div class="wrap">
   <h2 id="hTeam">Proje ve ekip</h2>
   <p class="note">Laterland, Yapay Zekâ Destekli Kodlama dersi için geliştirilmiş dinamik bir web uygulamasıdır. Yarım kalan bir işin nedenini kaydetmeyi, bu deneyimden ders çıkarmayı ve küçük bir adımla yeniden başlamayı kolaylaştırır. Topluluk analizi, kişisel hedef takibi ve takvim hatırlatmalarını bir araya getirir.</p>
   <div class="people"><div class="person"><b>Aysima Berçin</b><span>Büyük Veri Analistliği</span><small>Fikir, tasarım, geliştirme ve test</small></div></div>
 <p class="techinfo">Node.js · PostgreSQL · Open-Meteo · Nager.Date</p>
 </div></section>
-<footer>Laterland · YZ destekli kodlama dersi projesi · Node.js + PostgreSQL · Burada kimse yargılanmaz. Uğurlanan her işten bir ders kalır.<br>Gizlilik: Üyelik ve kişisel veri istenmez. İsim alanı isteğe bağlıdır; mum hakkı için tarayıcına rastgele bir kimlik atanır, kötüye kullanımı önlemek için IP adresi yalnızca anlık olarak bellekte tutulur, kaydedilmez. <a href="/gizlilik">Gizlilik ve aydınlatma metni</a><br>Hava durumu: Open-Meteo. Resmî tatiller: Nager.Date.</footer>
+<footer>Laterland · YZ destekli kodlama dersi projesi · <a href="/gizlilik">Gizlilik ve aydınlatma metni</a></footer>
 <div class="modal" id="modal" hidden><div class="mbox" role="dialog" aria-modal="true" aria-label="Mezar taşı ayrıntısı"><button type="button" class="mclose" id="mClose" aria-label="Kapat">×</button><div id="mBody"></div></div></div>
 <div class="ask" id="ask" hidden><div class="askbox" role="alertdialog" aria-modal="true" aria-labelledby="askH" aria-describedby="askText"><h3 id="askH">İlk mumun</h3><p id="askText"></p><div class="askb"><button type="button" class="seemore" id="askNo">Vazgeç</button><button type="button" class="btn" id="askYes">Mumu yak</button></div></div></div>
 <div class="toast" id="toast" role="status"></div>
@@ -1118,7 +1118,7 @@ api('/api/meta').then(m => {
   CITIES = m.cities || [];
 }).catch(() => {});
 $('fCat').addEventListener('change', () => { const o = $('fCat').value === 'Diğer'; $('fCatOther').hidden = !o; if (o) $('fCatOther').focus(); });
-const TAB_OF = { anasayfa:'gom', gom:'gom', taslar:'gom', buyuk:'gom', planlar:'planlar', analiz:'analiz', disiplin:'disiplin', ekip:'gom' };
+const TAB_OF = { anasayfa:'gom', gom:'gom', taslar:'gom', buyuk:'gom', planlar:'planlar', analiz:'analiz', disiplin:'disiplin', ekip:'ekip' };
 const links = [...document.querySelectorAll('.sections [data-tab]')];
 const mast = document.querySelector('.mast');
 let currentPanel = 'gom', currentLink = '', scrollFrame = 0;
@@ -1132,13 +1132,7 @@ function highlight(key) {
 }
 function syncSection() {
   scrollFrame = 0;
-  const end = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
-  const marker = mast.offsetHeight + (innerHeight - mast.offsetHeight) * .32;
-  const inTeam = scrollY > 1 && ($('ekip').getBoundingClientRect().top <= marker || end);
-  highlight(inTeam ? 'ekip' : currentPanel);
-  if (!inTeam && location.hash === '#ekip' && scrollY < document.documentElement.scrollHeight - innerHeight - 2) {
-    history.replaceState(null,'','#'+(currentPanel==='gom'?'anasayfa':currentPanel));
-  }
+  highlight(currentPanel);
 }
 function queueSection() {
   if (!scrollFrame) scrollFrame = requestAnimationFrame(syncSection);
@@ -1146,15 +1140,15 @@ function queueSection() {
 window.addEventListener('scroll',queueSection,{passive:true});
 window.addEventListener('resize',queueSection);
 function showTab(name, push=true) {
-  const t = name==='ekip' ? (!push && ['gom','planlar','disiplin','analiz'].includes(history.state?.panel) ? history.state.panel : currentPanel) : (Object.hasOwn(TAB_OF,name) ? TAB_OF[name] : 'gom');
+  const t = Object.hasOwn(TAB_OF,name) ? TAB_OF[name] : 'gom';
   currentPanel = t;
   document.querySelectorAll('.tabp').forEach(p=>p.hidden=p.dataset.panel!==t);
-  highlight(name==='ekip'?'ekip':t);
+  highlight(t);
   if (push && location.hash!=='#'+name) history.pushState({panel:t},'','#'+name);
-  if (t==='planlar' && (name!=='ekip'||!push)) loadPlans();
-  if (t==='analiz' && (name!=='ekip'||!push)) loadAnalytics();
+  if (t==='planlar') loadPlans();
+  if (t==='analiz') loadAnalytics();
   if (name==='gom') { if(!$('burial').open) $('burial').showModal(); $('fTitle').focus(); return; }
-  if (['buyuk','taslar','ekip'].includes(name)) $(name).scrollIntoView({block:'start'});
+  if (['buyuk','taslar'].includes(name)) $(name).scrollIntoView({block:'start'});
   else window.scrollTo(0,0);
 }
 document.addEventListener('click',e=>{
@@ -1265,7 +1259,7 @@ api('/api/me').then(m => setBal(m.candles)).catch(() => {});
 if (currentPanel!=='planlar') loadPlans();
 const initialSection = location.hash;
 refresh().then(()=>{
-  if (location.hash === initialSection && ['#ekip','#buyuk','#taslar'].includes(initialSection))
+  if (location.hash === initialSection && ['#buyuk','#taslar'].includes(initialSection))
     $(initialSection.slice(1)).scrollIntoView({block:'start'});
 });
 // Gecenin ışıkları ve isteğe bağlı, tarayıcıda üretilen sesler

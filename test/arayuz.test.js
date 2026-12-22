@@ -75,3 +75,26 @@ test('Son gün işaretlenince kırılma sahnesi açılır, kapanınca buluşma y
   await s.waitForFunction(() => { const r = document.querySelector('#hayaletler').getBoundingClientRect(); return !document.querySelector('.bs') && r.top < innerHeight / 2; });
   await s.close();
 });
+test('Fare mezarlığın kenarına yaklaşınca geçiş oku çıkar, geçişten sonra sayfa serbestçe kayar', { skip }, async () => {
+  const s = await planlarla([plan('a', 'Gitar çalmak', true)]);
+  await s.setViewportSize({ width: 1366, height: 844 });
+  await s.goto(url + '/#buyuk');
+  const on = c => s.waitForFunction(k => document.querySelector(k).classList.contains('on'), c);
+  const ust = id => s.waitForFunction(k => { const e = document.querySelector(k); return e.checkVisibility() && Math.abs(e.getBoundingClientRect().top) < 200; }, id);
+  await ust('#buyuk');
+  await s.mouse.move(683, 500);
+  assert.equal(await s.locator('.pass.on').count(), 0);
+  await s.mouse.move(1330, 500); await on('.pass.r');
+  await s.click('.pass.r a');
+  await s.locator('[data-ghost=a]').waitFor(); await ust('#hayaletler');
+  await s.mouse.move(683, 400); await s.mouse.wheel(0, -400);
+  await s.waitForFunction(() => document.querySelector('#hayaletler').getBoundingClientRect().top > 300);
+  await s.waitForTimeout(400);
+  assert.ok(await s.evaluate(() => document.querySelector('#hayaletler').getBoundingClientRect().top) > 300);
+  await s.mouse.wheel(0, 400); await ust('#hayaletler');
+  await s.mouse.move(30, 500); await on('.pass.l');
+  await s.click('.pass.l a'); await ust('#buyuk');
+  assert.equal(await s.locator('#hayaletler').isVisible(), false);
+  assert.equal(await s.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+  await s.close();
+});

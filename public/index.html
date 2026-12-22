@@ -192,15 +192,24 @@ textarea{resize:vertical;min-height:54px}.row2{display:grid;grid-template-column
 .board .empty,#grid .empty{grid-column:1/-1}.yard:has(.empty){min-height:0}.field:has(.yard .empty){min-height:340px}.ae{color:var(--mut);font-size:13px;margin:8px 0 0}
 .field{position:relative;overflow-x:clip;background:linear-gradient(var(--sky1),var(--sky2) 90px,var(--g1) 90px,var(--g2));padding:110px max(4vw,12px) 50px;min-height:70vh}
 .field::before{content:"";position:absolute;inset:90px 0 0;background:radial-gradient(circle at 20% 30%,rgba(255,255,255,.12) 0 2px,transparent 3px) 0 0/38px 30px;pointer-events:none}
-.hill{position:absolute;left:0;right:0;top:40px;height:80px;pointer-events:none;width:100%}
 .yard{position:relative;z-index:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:54px 30px;max-width:1300px;margin:0 auto;align-items:end}
 .g{--dx:0px;--dy:0px;--r:0deg;--sc:1;--lift:0px;transform:translate(calc(var(--dx) * var(--k,1)),calc(var(--dy) * var(--k,1) + var(--lift))) rotate(var(--r)) scale(var(--sc))}
 @media (max-width:600px){.yard{--k:.35;gap:44px 16px}}
 /* hayaletlerin buluşma alanı: tasarım ChatGPT'nin, siteye uyarlandı */
-#hayaletler .field{isolation:isolate;overflow:hidden;min-height:580px;padding:172px max(5vw,14px) 84px;background:linear-gradient(var(--sky1),#123d52 150px,#102f35 230px,#0b232c)}
-#hayaletler .field::before{inset:226px 0 0;background:radial-gradient(circle at 20% 30%,rgba(177,208,203,.13) 0 1.7px,transparent 2.4px) 0 0/38px 30px;z-index:-3}
+#hayaletler .field{overflow:clip;min-height:580px;padding:172px max(5vw,14px) 84px}
+/* gece manzarası: Büyük mezarlık ile ortak */
+#hayaletler .field,#buyuk .field{isolation:isolate;background:linear-gradient(var(--sky1),#123d52 150px,#102f35 230px,#0b232c)}
+#hayaletler .field::before,#buyuk .field::before{inset:226px 0 0;background:radial-gradient(circle at 20% 30%,rgba(177,208,203,.13) 0 1.7px,transparent 2.4px) 0 0/38px 30px;z-index:-3}
 .land{position:absolute;left:0;top:78px;width:100%;height:150px;z-index:-3}.moon{position:absolute;right:21%;top:0;width:150px;height:150px;z-index:-4}
 .clear{position:absolute;left:50%;top:150px;bottom:-40px;width:min(980px,130%);transform:translateX(-50%);background:radial-gradient(closest-side,#2a544e,transparent);z-index:-3}
+#buyuk .field{padding-top:172px}#buyuk .clear{bottom:0}#buyuk .deco{top:152px}#buyuk .deco0{top:182px}
+/* iki mezarlık arası geçiş oku: fare kenara yaklaşınca belirir, dokunmatikte gökyüzünde durur */
+.pass{position:absolute;top:0;bottom:0;width:48px;pointer-events:none;z-index:3}.pass.r{right:4px}.pass.l{left:4px}
+.pass a{position:sticky;top:calc(50vh - 28px);display:flex;align-items:center;justify-content:center;width:44px;height:56px;margin:260px 2px 60px;border:1px solid #34435a;border-radius:8px;background:#111e35e6;color:#f9f5e8;text-decoration:none;opacity:0;transition:opacity .2s,transform .2s}
+.pass.r a{transform:translateX(12px)}.pass.l a{transform:translateX(-12px)}.pass svg{width:22px;height:22px}
+.pass span{position:absolute;top:50%;translate:0 -50%;width:max-content;padding:6px 10px;border-radius:6px;background:#111e35;border:1px solid #34435a;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s}.pass.r span{right:52px}.pass.l span{left:52px}
+.pass.on a,.pass a:focus-visible{opacity:1;transform:none;pointer-events:auto}.pass a:hover,.pass a:focus-visible{border-color:#e9c583}.pass a:hover span,.pass a:focus-visible span{opacity:1}
+@media (hover:none){.pass{bottom:auto}.pass a{position:static;height:44px;margin:14px 2px 0;opacity:1;transform:none!important;pointer-events:auto}}
 .gmeta{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:12px;font-size:12px;color:var(--mut)}.gmeta[hidden]{display:none}.gmeta i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#f4e9d7;margin-right:6px}.gmeta .g2 i{opacity:.48}
 .nat,.far{position:absolute;inset:200px 0 26px;pointer-events:none;z-index:-2}.nat svg{position:absolute;overflow:visible}
 .far{z-index:-1}.far span{position:absolute;transform:translate(-50%,-100%);filter:saturate(1)}.far svg{display:block;width:100%;height:auto;position:relative}
@@ -355,6 +364,7 @@ footer{padding:26px max(5vw,16px);font-size:12px;color:var(--mut);text-align:cen
     <svg class="moon" viewBox="0 0 150 150" aria-hidden="true"><defs><radialGradient id="moonGlow"><stop stop-color="#b8ded8" stop-opacity=".28"/><stop offset="1" stop-color="#b8ded8" stop-opacity="0"/></radialGradient><mask id="moonCut"><rect width="150" height="150" fill="#fff"/><circle cx="85" cy="67" r="23" fill="#000"/></mask></defs><circle cx="75" cy="75" r="68" fill="url(#moonGlow)"/><circle cx="75" cy="75" r="26" fill="#e7ead0" mask="url(#moonCut)"/></svg>
     <svg class="land" viewBox="0 65 1200 110" preserveAspectRatio="none" aria-hidden="true"><path d="M0 130Q220 65 450 116T850 105T1200 115V175H0Z" fill="#13373c"/><path d="M0 155Q300 105 600 155T1200 135V175H0Z" fill="#102f35"/></svg>
     <div class="clear"></div><div class="nat" id="gnat" aria-hidden="true"></div><div class="far" id="gfar" aria-hidden="true"></div>
+    <div class="pass l"><a href="#buyuk" aria-label="Büyük mezarlık bölümüne geç"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span aria-hidden="true">Büyük mezarlık</span></a></div>
     <div class="ghosts" id="ghosts"></div>
   </div>
 </section>
@@ -445,8 +455,11 @@ footer{padding:26px max(5vw,16px);font-size:12px;color:var(--mut);text-align:cen
 <section class="board tabp" data-panel="gom" id="buyuk" aria-labelledby="hBoard">
   <div class="head"><div><h2 id="hBoard">Büyük mezarlık</h2><p>Gömülen her iş burada yerini alır. Bir taşa dokun, ayrıntısını gör, mum yak ya da çiçek bırak.</p><p class="rules">Mum hakkı: başta 1, bir işi ilk diriltmende +3. Çiçek bırakmak ücretsiz.</p></div></div>
   <div class="field">
-    <svg class="hill" viewBox="0 0 1200 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60Q300 0 600 40T1200 30V80H0Z" fill="var(--g1)"/></svg>
+    <svg class="moon" viewBox="0 0 150 150" aria-hidden="true"><defs><radialGradient id="moonGlow2"><stop stop-color="#b8ded8" stop-opacity=".28"/><stop offset="1" stop-color="#b8ded8" stop-opacity="0"/></radialGradient><mask id="moonCut2"><rect width="150" height="150" fill="#fff"/><circle cx="85" cy="67" r="23" fill="#000"/></mask></defs><circle cx="75" cy="75" r="68" fill="url(#moonGlow2)"/><circle cx="75" cy="75" r="26" fill="#e7ead0" mask="url(#moonCut2)"/></svg>
+    <svg class="land" viewBox="0 65 1200 110" preserveAspectRatio="none" aria-hidden="true"><path d="M0 130Q220 65 450 116T850 105T1200 115V175H0Z" fill="#13373c"/><path d="M0 155Q300 105 600 155T1200 135V175H0Z" fill="#102f35"/></svg>
+    <div class="clear"></div>
     <div class="deco0" id="deco0" aria-hidden="true"></div><div class="deco" id="deco" aria-hidden="true"></div>
+    <div class="pass r"><a href="#hayaletler" aria-label="Hayaletlerin buluşma yeri bölümüne geç"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg><span aria-hidden="true">Hayaletlerin buluşma yeri</span></a></div>
     <div class="yard" id="yard"><div class="empty">Mezarlık kapısı açılıyor…</div></div>
   </div>
   <div class="detail" id="detail">
@@ -1220,7 +1233,13 @@ function showTab(name, push=true) {
   document.querySelectorAll('.tabp').forEach(p=>p.hidden=p.dataset.panel!==t);
   highlight(t);
   if (push && location.hash!=='#'+name) history.pushState({panel:t},'','#'+name);
-  if (t==='planlar') { const l = loadPlans(); if (name==='hayaletler') { l.then(()=>$(name).scrollIntoView({block:'start'})); return; } }
+  if (t==='planlar') {
+    const l = loadPlans();
+    if (name==='hayaletler') { // planlar yüklenince alan aşağı kayar; kullanıcı bu arada kaydırmadıysa yeniden hizala
+      const go = () => { $(name).scrollIntoView({block:'start'}); return scrollY; }, y = go();
+      l.then(() => { if (Math.abs(scrollY - y) < 2) go(); }); return;
+    }
+  }
   if (t==='analiz') loadAnalytics();
   if (name==='gom') { if(!$('burial').open) $('burial').showModal(); $('fTitle').focus(); return; }
   if (['buyuk','taslar'].includes(name)) $(name).scrollIntoView({block:'start'});
@@ -1233,6 +1252,11 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-help]')) $('rules').showModal();
   if(e.target.closest('[data-bury]')) { $('rules').close(); $('burial').showModal(); $('fTitle').focus(); }
   if(e.target.closest('#clearSearch')) { $('tCat').value=''; $('tQ').value=''; loadGraves(); }
+});
+document.querySelectorAll('.pass').forEach(p => {
+  const f = p.parentElement, right = p.classList.contains('r');
+  f.addEventListener('mousemove', e => { const b = f.getBoundingClientRect(); p.classList.toggle('on', (right ? b.right - e.clientX : e.clientX - b.left) < Math.min(180, b.width * .2)); });
+  f.addEventListener('mouseleave', () => p.classList.remove('on'));
 });
 $('period').onchange=loadAnalytics;
 $('burial').onclose=()=>{if(location.hash==='#gom')history.replaceState(null,'','#anasayfa');};

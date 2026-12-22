@@ -200,7 +200,7 @@ textarea{resize:vertical;min-height:54px}.row2{display:grid;grid-template-column
 .ghosts{position:relative;z-index:1;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:56px 26px;max-width:1100px;margin:0 auto}
 #hayaletler .field{min-height:420px}#hayaletler .field:has(.empty){min-height:340px}.ghosts .empty{flex:1;padding:40px 20px;font-size:16px}
 .far{position:absolute;inset:0;pointer-events:none;overflow:hidden}.far svg{position:absolute;height:auto;opacity:.6;filter:saturate(.6) brightness(.72)}
-@media (max-width:600px){.far svg:nth-child(even),.far svg:nth-child(n+13){display:none}}
+@media (max-width:600px){.far svg{scale:.8}}
 .gh{--dy:0px;position:relative;width:132px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:center;transform:translateY(var(--dy))}
 button.gh{cursor:pointer}.gh svg{display:block;width:104px;height:auto;margin:0 auto;overflow:visible;filter:drop-shadow(0 0 14px rgba(255,255,255,.28))}
 .gh .fl{display:block;animation:ghFloat 5s ease-in-out infinite;animation-delay:var(--d)}
@@ -851,9 +851,9 @@ const freed = p => brokenN(p) >= PIECES;
 function renderGhosts() {
   const own = PLANS.filter(freed), ids = new Set(own.map(p => p.graveId));
   decoField(); if (!$('gdeco').innerHTML) { $('gdeco').innerHTML = $('deco').innerHTML; $('gdeco0').innerHTML = $('deco0').innerHTML;
-    // uzaktaki küçük mezarlar: ufukta bir sıra, önde kenarlara dağılmış birkaç taş (sol %, üst, genişlik)
-    $('gfar').innerHTML = [[3, '78px', 30], [10, '86px', 24], [17, '72px', 34], [27, '82px', 26], [36, '70px', 32], [46, '80px', 24], [56, '72px', 32], [65, '84px', 25], [74, '74px', 34], [83, '86px', 26], [90, '76px', 32], [96, '84px', 24], [4, '52%', 44], [12, '78%', 48], [91, '50%', 46], [84, '80%', 50], [36, '86%', 46], [62, '87%', 44]]
-      .map(([x, y, w], i) => STONE_S('uzak' + i).replace('<svg class="s"', `<svg style="left:${x}%;top:${y};width:${w}px"`)).join(''); }
+    // uzakta yedi küçük mezar, yamuk yumuk (sol %, üst px, genişlik px, eğim)
+    $('gfar').innerHTML = [[4, 92, 40, -9], [17, 66, 30, 7], [31, 84, 36, -5], [48, 62, 32, 11], [63, 90, 38, -12], [78, 68, 30, 6], [90, 98, 42, 10]]
+      .map(([x, y, w, r], i) => STONE_S('uzak' + i).replace('<svg class="s"', `<svg style="left:${x}%;top:${y}px;width:${w}px;transform:rotate(${r}deg)"`)).join(''); }
   if (!own.length) {
     $('ghostSum').textContent = 'Taşını kırdığın işlerin hayaletleri burada bir araya gelir.';
     $('ghosts').innerHTML = `<div class="empty">${PLANS.length ? 'Henüz serbest kalan hayaletin yok. Taşın kırılınca hayaletin buraya gelecek.' : 'Daha diriltmedin.'}</div>`; return;

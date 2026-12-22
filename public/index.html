@@ -196,22 +196,29 @@ textarea{resize:vertical;min-height:54px}.row2{display:grid;grid-template-column
 .yard{position:relative;z-index:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:54px 30px;max-width:1300px;margin:0 auto;align-items:end}
 .g{--dx:0px;--dy:0px;--r:0deg;--sc:1;--lift:0px;transform:translate(calc(var(--dx) * var(--k,1)),calc(var(--dy) * var(--k,1) + var(--lift))) rotate(var(--r)) scale(var(--sc))}
 @media (max-width:600px){.yard{--k:.35;gap:44px 16px}}
-/* hayaletlerin buluşma alanı */
-.ghosts{position:relative;z-index:1;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:56px 26px;max-width:1100px;margin:0 auto}
-#hayaletler .field{min-height:420px}#hayaletler .field:has(.empty){min-height:340px}.ghosts .empty{flex:1;padding:40px 20px;font-size:16px}
-.far{position:absolute;inset:0;pointer-events:none;overflow:hidden}.far span{position:absolute;filter:saturate(.65) brightness(.75)}.far svg{display:block;width:100%;height:auto;position:relative}
-.far span::before{content:"";position:absolute;left:-12%;right:-22%;bottom:-6%;height:20%;border-radius:50%;background:rgba(0,0,0,.4);filter:blur(2px)}
-@media (max-width:600px){#hayaletler .field{padding-bottom:110px}.far span{scale:.8}.far span:nth-child(5),.far span:nth-child(6){translate:0 60px}}
-.gh{--dy:0px;position:relative;width:132px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:center;transform:translateY(var(--dy))}
-button.gh{cursor:pointer}.gh svg{display:block;width:104px;height:auto;margin:0 auto;overflow:visible;filter:drop-shadow(0 0 14px rgba(255,255,255,.28))}
+/* hayaletlerin buluşma alanı: tasarım ChatGPT'nin, siteye uyarlandı */
+#hayaletler .field{isolation:isolate;overflow:hidden;min-height:580px;padding:172px max(5vw,14px) 84px;background:linear-gradient(var(--sky1),#123d52 150px,#102f35 230px,#0b232c)}
+#hayaletler .field::before{inset:226px 0 0;background:radial-gradient(circle at 20% 30%,rgba(177,208,203,.13) 0 1.7px,transparent 2.4px) 0 0/38px 30px;z-index:-3}
+.land{position:absolute;left:0;top:78px;width:100%;height:150px;z-index:-3}.moon{position:absolute;right:21%;top:0;width:150px;height:150px;z-index:-4}
+.clear{position:absolute;left:50%;top:150px;bottom:-40px;width:min(980px,130%);transform:translateX(-50%);background:radial-gradient(closest-side,#2a544e,transparent);z-index:-3}
+.gmeta{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:12px;font-size:12px;color:var(--mut)}.gmeta[hidden]{display:none}.gmeta i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#f4e9d7;margin-right:6px}.gmeta .g2 i{opacity:.48}
+.nat,.far{position:absolute;inset:200px 0 26px;pointer-events:none;z-index:-2}.nat svg{position:absolute;overflow:visible}
+.far{z-index:-1}.far span{position:absolute;transform:translate(-50%,-100%);filter:saturate(.65)}.far svg{display:block;width:100%;height:auto;position:relative}
+.far span::before{content:"";position:absolute;bottom:-3%;left:-10%;width:120%;height:16%;border-radius:50%;background:#061b23}
+.ghosts{position:relative;max-width:930px;margin:0 auto}.circle{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:44px 22px}
+.ghosts .empty{max-width:360px;margin:0 auto;padding:22px 16px;font-size:16px;color:#f9f5e8;background:#0b232c99;border:1px dashed #6e8a88;border-radius:10px}
+.gh{position:relative;width:132px;padding:5px 2px 8px;border:0;border-radius:10px;background:none;color:inherit;font:inherit;text-align:center}
+button.gh{cursor:pointer}button.gh:hover,button.gh:focus-visible{outline:2px solid #e9c583;outline-offset:3px;background:#ffffff08}
+.gh svg{display:block;width:96px;max-width:100%;height:auto;margin:0 auto;overflow:visible;filter:drop-shadow(0 0 13px #dbeeff55)}
 .gh .fl{display:block;animation:ghFloat 5s ease-in-out infinite;animation-delay:var(--d)}
-.gh .plate{display:inline-block;max-width:132px;margin-top:8px;overflow-wrap:anywhere}
-.gh.guest svg{width:78px;opacity:.55}.gh.guest .plate{opacity:.8}
-.say{position:absolute;left:50%;bottom:calc(100% + 4px);width:max-content;max-width:160px;transform:translateX(-50%);padding:6px 10px;border-radius:8px;background:#fff4e0;color:#2b2230;font-size:13px;line-height:1.3;opacity:0;animation:ghSay var(--c) var(--d) infinite;pointer-events:none;overflow-wrap:anywhere}
-.fire{width:150px;flex:none}.fire svg{display:block;width:100%;height:auto;overflow:visible}.fire .flame{animation:fl .6s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
+.gh .plate{display:block;margin-top:9px;padding:5px 7px;border:1px solid #34435a;border-radius:6px;background:#111e35;color:#f9f5e8;font-size:12px;font-weight:650;line-height:1.3;overflow-wrap:anywhere}
+.gh.guest svg{width:76px;opacity:.55}.gh.guest .plate{color:#b0becf}
+.say{position:absolute;z-index:2;left:50%;bottom:calc(100% + 2px);width:max-content;max-width:160px;transform:translateX(-50%);padding:6px 10px;border-radius:8px;background:#fff4e0;color:#2b2230;font-size:13px;line-height:1.3;opacity:0;animation:ghSay var(--c) var(--d) infinite;pointer-events:none;overflow-wrap:anywhere}
+.fire{position:relative;width:150px;margin:14px auto 34px}.fire::before{content:"";position:absolute;inset:-45px -70px;border-radius:50%;background:radial-gradient(closest-side,#ffc06b2e,transparent);z-index:-1}
+.fire svg{display:block;width:100%;height:auto;overflow:visible}.fire .flame{animation:fl .8s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
 @keyframes ghFloat{0%,100%{transform:translate(0,0)}30%{transform:translate(7px,-12px)}65%{transform:translate(-7px,-5px)}}
 @keyframes ghSay{0%,2%{opacity:0}5%,30%{opacity:1}34%,100%{opacity:0}}
-@media (max-width:600px){.ghosts{gap:52px 10px}.gh{width:108px}.gh .plate,.say{max-width:112px}.gh svg{width:84px}.gh.guest svg{width:64px}.fire{width:120px}}
+@media (max-width:600px){#hayaletler .field{padding-bottom:96px}.moon{right:4%;top:-14px}.circle{gap:44px 7px}.gh{width:calc((100% - 14px)/3);max-width:112px}.gh svg{width:80px}.gh.guest svg{width:64px}.gh .plate{font-size:11.5px;padding:5px 3px}.say{max-width:118px;font-size:12px}.fire{width:118px}.far span{scale:.8;transform-origin:50% 100%}.far span:nth-child(1){margin:-34px 0 0 -14%}.far span:nth-child(2){margin-top:-52px}}
 @media (prefers-reduced-motion:reduce){.gh .fl,.fire .flame{animation:none}.say{animation:none;opacity:1}}
 .deco0{position:absolute;inset:120px 0 0;pointer-events:none;z-index:0;overflow:hidden}.deco0 svg{position:absolute}
 .sw{position:relative;display:block;width:100%;max-width:120px}.sw::before{content:"";position:absolute;left:4%;right:4%;bottom:-6px;height:18px;border-radius:50%;background:radial-gradient(ellipse at 50% 40%,#8a6248 0 45%,#6d4b37 46% 70%,transparent 72%);z-index:-1}
@@ -343,10 +350,11 @@ footer{padding:26px max(5vw,16px);font-size:12px;color:var(--mut);text-align:cen
 </section>
 
 <section class="board tabp" data-panel="planlar" id="hayaletler" aria-labelledby="hGhost">
-  <div class="head"><div><h2 id="hGhost">Hayaletlerin buluşma yeri</h2><p id="ghostSum"></p></div></div>
+  <div class="head"><div><h2 id="hGhost">Hayaletlerin buluşma yeri</h2><p id="ghostSum"></p><div class="gmeta" id="ghostMeta"></div></div></div>
   <div class="field">
-    <svg class="hill" viewBox="0 0 1200 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60Q300 0 600 40T1200 30V80H0Z" fill="var(--g1)"/></svg>
-    <div class="far" id="gfar" aria-hidden="true"></div><div class="deco0" id="gdeco0" aria-hidden="true"></div><div class="deco" id="gdeco" aria-hidden="true"></div>
+    <svg class="moon" viewBox="0 0 150 150" aria-hidden="true"><defs><radialGradient id="moonGlow"><stop stop-color="#b8ded8" stop-opacity=".28"/><stop offset="1" stop-color="#b8ded8" stop-opacity="0"/></radialGradient><mask id="moonCut"><rect width="150" height="150" fill="#fff"/><circle cx="85" cy="67" r="23" fill="#000"/></mask></defs><circle cx="75" cy="75" r="68" fill="url(#moonGlow)"/><circle cx="75" cy="75" r="26" fill="#e7ead0" mask="url(#moonCut)"/></svg>
+    <svg class="land" viewBox="0 65 1200 110" preserveAspectRatio="none" aria-hidden="true"><path d="M0 130Q220 65 450 116T850 105T1200 115V175H0Z" fill="#13373c"/><path d="M0 155Q300 105 600 155T1200 135V175H0Z" fill="#102f35"/></svg>
+    <div class="clear"></div><div class="nat" id="gnat" aria-hidden="true"></div><div class="far" id="gfar" aria-hidden="true"></div>
     <div class="ghosts" id="ghosts"></div>
   </div>
 </section>
@@ -847,32 +855,36 @@ function remindHtml(p) {
   const t = remindTime(), hours = Array.from({ length: 18 }, (_, i) => pad(i + 6) + ':00');
   return `<div class="rmd" hidden><div class="rrow"><label>Saat <select data-rtime="${esc(p.id)}">${hours.map(h => `<option${h === t ? ' selected' : ''}>${h}</option>`).join('')}</select></label><a class="rbtn" data-rlink="google" href="${remindUrl(p.id, 'google', t)}" target="_blank" rel="noopener">Google Takvim'e ekle</a><a class="rbtn" data-rlink="ics" href="${remindUrl(p.id, 'ics', t)}" download="dirilt-hatirlatma.ics">Takvim dosyası (.ics)</a></div><small>3 hafta boyunca ${REMIND_WHEN[p.goal] || REMIND_WHEN[7]} bu saatte hatırlatır. Bildirim kendi takviminden gelir, siteyi açık tutman gerekmez. iPhone ve Outlook için takvim dosyasını aç.</small></div>`;
 }
-const FIRE = '<div class="fire" aria-hidden="true"><svg viewBox="0 0 150 90"><ellipse cx="75" cy="78" rx="66" ry="10" fill="#ffad42" opacity=".18"/><path class="flame" d="M75 14c16 18 22 32 14 46q-14 10-28 0c-8-14 4-24 14-46Z" fill="#ffad42"/><path class="flame" d="M75 36c8 10 9 17 5 24q-5 4-10 0c-4-7 0-14 5-24Z" fill="#ffe08a"/><path d="M48 72l54-12M48 60l54 12" stroke="#8a6248" stroke-width="9" stroke-linecap="round"/><path d="M6 76h26M118 76h26" stroke="#6d4b37" stroke-width="13" stroke-linecap="round"/></svg></div>';
+const FIRE = '<div class="fire" aria-hidden="true"><svg viewBox="0 0 150 100"><ellipse cx="75" cy="85" rx="62" ry="12" fill="#ffc06b" opacity=".16"/><g fill="#74817c" stroke="#405957" stroke-width="2"><ellipse cx="27" cy="80" rx="12" ry="6"/><ellipse cx="49" cy="90" rx="12" ry="6"/><ellipse cx="76" cy="93" rx="12" ry="6"/><ellipse cx="103" cy="90" rx="12" ry="6"/><ellipse cx="124" cy="80" rx="12" ry="6"/></g><path d="M48 78l54-13M48 65l54 13" stroke="#8a6248" stroke-width="10" stroke-linecap="round"/><path class="flame" d="M75 10c16 18 26 38 16 53q-16 13-32 0c-8-14 5-30 16-53Z" fill="#ffad42"/><path class="flame" d="M75 35c8 12 11 21 5 29q-5 4-10 0c-5-8 0-17 5-29Z" fill="#ffe8a1"/></svg></div>';
+// otlar, ateş böcekleri ve çiçekler
+const NATURE = ['<path d="M0 0q-5-12-9-14q10 4 12 14q2-9 7-14q-2 9-2 14Z" fill="#70ab67" opacity=".53"/>', '<circle r="7" fill="#e4da82" opacity=".1"/><circle r="2" fill="#e4da82" opacity=".65"/>', '<path d="M0 0v-8" stroke="#62916b"/><circle cy="-9" r="2.5" fill="#d6badf"/>'];
 const freed = p => brokenN(p) >= PIECES;
 function renderGhosts() {
   const own = PLANS.filter(freed), ids = new Set(own.map(p => p.graveId));
-  decoField(); if (!$('gdeco').innerHTML) { $('gdeco').innerHTML = $('deco').innerHTML; $('gdeco0').innerHTML = $('deco0').innerHTML;
-    // yedi küçük mezar, perspektifli: derinlik 0 ufukta (küçük, soluk), 1 en önde (büyük, belirgin); sol %, derinlik, eğim
-    $('gfar').innerHTML = [[24, 0, 2], [68, .03, -2], [87, .1, 2], [6, .17, -3], [90, .5, 2], [10, .66, -2], [70, .94, 2]]
-      .map(([x, d, r], i) => { const w = Math.round(24 + d * 46);
-        return `<span style="left:${x}%;top:calc(${78 + Math.round(d * 12)}px + (100% - ${100 + w}px) * ${d});width:${w}px;opacity:${(.5 + d * .35).toFixed(2)}">${STONE_S('uzak' + i).replace('<svg class="s"', `<svg style="transform:rotate(${r}deg)"`)}</span>`; }).join(''); }
+  if (!$('gfar').innerHTML) {
+    $('gnat').innerHTML = Array.from({ length: 54 }, (_, i) => `<svg width="1" height="1" style="left:${(seed('doga' + i, 1) * 98 + 1).toFixed(1)}%;top:${(seed('doga' + i, 2) * 96 + 3).toFixed(1)}%">${NATURE[i % 3]}</svg>`).join('');
+    // yedi küçük mezar, perspektifli: sol % ve derinlik; 0 ufukta (küçük, soluk), 1 en önde (büyük, belirgin)
+    $('gfar').innerHTML = [[24, .04], [69, .05], [88, .11], [6, .3], [94, .54], [9, .8], [82, 1]]
+      .map(([x, d], i) => `<span style="left:${x}%;top:${(d * 100).toFixed()}%;width:${Math.round(24 + d * 46)}px;opacity:${(.45 + d * .45).toFixed(2)}">${STONE_S('uzak' + i)}</span>`).join(''); }
+  $('ghostMeta').hidden = !own.length;
   if (!own.length) {
     $('ghostSum').textContent = 'Taşını kırdığın işlerin hayaletleri burada bir araya gelir.';
-    $('ghosts').innerHTML = `<div class="empty">${PLANS.length ? 'Henüz serbest kalan hayaletin yok. Taşın kırılınca hayaletin buraya gelecek.' : 'Daha diriltmedin.'}</div>`; return;
+    $('ghosts').innerHTML = FIRE + `<div class="empty">${PLANS.length ? 'Henüz serbest kalan hayaletin yok. Taşın kırılınca hayaletin buraya gelecek.' : 'Daha diriltmedin.'}</div>`; return;
   }
   const guests = all.filter(g => Number(g.revived_broken) > 0 && !ids.has(g.id)).slice(0, 12);
-  $('ghostSum').textContent = 'Serbest kalan hayaletlerin burada. Birine dokun, neyi başardığını gör.' + (guests.length ? ' Soluk olanlar başkalarının dirilttiği işler.' : '');
+  $('ghostSum').textContent = 'Serbest kalan hayaletlerin burada. Birine dokun, neyi başardığını gör.';
+  $('ghostMeta').innerHTML = `<span>${own.length + guests.length} serbest hayalet</span><span><i></i>Senin hayaletin</span>` + (guests.length ? '<span class="g2"><i></i>Misafir hayalet</span>' : '');
   const crowd = [...own.map(p => ({ id: p.id, title: p.title || '', n: need(p) })), ...guests.map(g => ({ id: g.id, title: g.title, guest: true }))];
   const cyc = Math.max(12, crowd.length * 4);
   const html = crowd.map((x, i) => {
     const other = crowd[(i + 1) % crowd.length];
     const say = crowd.length === 1 ? 'Şimdilik tek başımayım, arkadaş bekliyorum.' : x.guest || i % 2 ? 'Selam, ' + other.title + '!' : x.n + ' görev günü çalıştım, serbestim.';
     const inner = `<span class="say" aria-hidden="true">${esc(say)}</span><span class="fl"><svg viewBox="26 28 74 78" aria-hidden="true">${GHOST}</svg></span><span class="plate">${esc(x.title)}</span>`;
-    const st = `style="--dy:${Math.round((seed(x.id, 2) - .5) * 36)}px;--d:${i * 4}s;--c:${cyc}s"`;
+    const st = `style="--d:${i * 4}s;--c:${cyc}s"`;
     return x.guest ? `<div class="gh guest" ${st}>${inner}</div>` : `<button type="button" class="gh" data-ghost="${esc(x.id)}" aria-label="${esc(x.title)}: hayalet serbest. Ayrıntıyı göster." ${st}>${inner}</button>`;
   });
-  html.splice(Math.ceil(html.length / 2), 0, FIRE);
-  $('ghosts').innerHTML = html.join('');
+  const half = Math.ceil(html.length / 2), row = a => a.length ? `<div class="circle">${a.join('')}</div>` : '';
+  $('ghosts').innerHTML = row(html.slice(0, half)) + FIRE + row(html.slice(half));
 }
 $('ghosts').addEventListener('click', e => {
   const b = e.target.closest('[data-ghost]'), p = b && PLANS.find(x => x.id === b.dataset.ghost); if (!p) return;

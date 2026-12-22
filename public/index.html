@@ -851,8 +851,8 @@ const freed = p => brokenN(p) >= PIECES;
 function renderGhosts() {
   const own = PLANS.filter(freed), ids = new Set(own.map(p => p.graveId));
   decoField(); if (!$('gdeco').innerHTML) { $('gdeco').innerHTML = $('deco').innerHTML; $('gdeco0').innerHTML = $('deco0').innerHTML;
-    // uzakta yedi küçük mezar, yamuk yumuk (sol %, üst px, genişlik px, eğim)
-    $('gfar').innerHTML = [[4, 92, 40, -9], [17, 66, 30, 7], [31, 84, 36, -5], [48, 62, 32, 11], [63, 90, 38, -12], [78, 68, 30, 6], [90, 98, 42, 10]]
+    // uzakta yedi küçük mezar, hafif eğri (sol %, üst px, genişlik px, eğim)
+    $('gfar').innerHTML = [[4, 84, 38, -3], [17, 72, 32, 2], [31, 80, 36, -2], [48, 70, 33, 4], [63, 82, 37, -4], [78, 73, 32, 2], [90, 86, 39, 3]]
       .map(([x, y, w, r], i) => STONE_S('uzak' + i).replace('<svg class="s"', `<svg style="left:${x}%;top:${y}px;width:${w}px;transform:rotate(${r}deg)"`)).join(''); }
   if (!own.length) {
     $('ghostSum').textContent = 'Taşını kırdığın işlerin hayaletleri burada bir araya gelir.';

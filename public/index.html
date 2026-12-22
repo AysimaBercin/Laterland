@@ -205,20 +205,20 @@ textarea{resize:vertical;min-height:54px}.row2{display:grid;grid-template-column
 .nat,.far{position:absolute;inset:200px 0 26px;pointer-events:none;z-index:-2}.nat svg{position:absolute;overflow:visible}
 .far{z-index:-1}.far span{position:absolute;transform:translate(-50%,-100%);filter:saturate(.65)}.far svg{display:block;width:100%;height:auto;position:relative}
 .far span::before{content:"";position:absolute;bottom:-3%;left:-10%;width:120%;height:16%;border-radius:50%;background:#061b23}
-.ghosts{position:relative;max-width:930px;margin:0 auto}.circle{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:44px 22px}
-.ghosts .empty{max-width:360px;margin:0 auto;padding:22px 16px;font-size:16px;color:#f9f5e8;background:#0b232c99;border:1px dashed #6e8a88;border-radius:10px}
-.gh{position:relative;width:132px;padding:5px 2px 8px;border:0;border-radius:10px;background:none;color:inherit;font:inherit;text-align:center}
+.ghosts{position:relative;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:56px 26px;max-width:1100px;margin:0 auto}
+.ghosts .empty{flex:0 1 360px;padding:22px 16px;font-size:16px;color:#f9f5e8;background:#0b232c99;border:1px dashed #6e8a88;border-radius:10px}
+.gh{--dy:0px;position:relative;width:132px;transform:translateY(var(--dy));padding:5px 2px 8px;border:0;border-radius:10px;background:none;color:inherit;font:inherit;text-align:center}
 button.gh{cursor:pointer}button.gh:hover,button.gh:focus-visible{outline:2px solid #e9c583;outline-offset:3px;background:#ffffff08}
 .gh svg{display:block;width:96px;max-width:100%;height:auto;margin:0 auto;overflow:visible;filter:drop-shadow(0 0 13px #dbeeff55)}
 .gh .fl{display:block;animation:ghFloat 5s ease-in-out infinite;animation-delay:var(--d)}
 .gh .plate{display:block;margin-top:9px;padding:5px 7px;border:1px solid #34435a;border-radius:6px;background:#111e35;color:#f9f5e8;font-size:12px;font-weight:650;line-height:1.3;overflow-wrap:anywhere}
 .gh.guest svg{width:76px;opacity:.55}.gh.guest .plate{color:#b0becf}
 .say{position:absolute;z-index:2;left:50%;bottom:calc(100% + 2px);width:max-content;max-width:160px;transform:translateX(-50%);padding:6px 10px;border-radius:8px;background:#fff4e0;color:#2b2230;font-size:13px;line-height:1.3;opacity:0;animation:ghSay var(--c) var(--d) infinite;pointer-events:none;overflow-wrap:anywhere}
-.fire{position:relative;width:150px;margin:14px auto 34px}.fire::before{content:"";position:absolute;inset:-45px -70px;border-radius:50%;background:radial-gradient(closest-side,#ffc06b2e,transparent);z-index:-1}
+.fire{position:relative;width:150px;flex:none}.fire:has(+.empty){margin:0 calc(50% - 75px)}.fire::before{content:"";position:absolute;inset:-45px -70px;border-radius:50%;background:radial-gradient(closest-side,#ffc06b2e,transparent);z-index:-1}
 .fire svg{display:block;width:100%;height:auto;overflow:visible}.fire .flame{animation:fl .8s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
 @keyframes ghFloat{0%,100%{transform:translate(0,0)}30%{transform:translate(7px,-12px)}65%{transform:translate(-7px,-5px)}}
 @keyframes ghSay{0%,2%{opacity:0}5%,30%{opacity:1}34%,100%{opacity:0}}
-@media (max-width:600px){#hayaletler .field{padding-bottom:96px}.moon{right:4%;top:-14px}.circle{gap:44px 7px}.gh{width:calc((100% - 14px)/3);max-width:112px}.gh svg{width:80px}.gh.guest svg{width:64px}.gh .plate{font-size:11.5px;padding:5px 3px}.say{max-width:118px;font-size:12px}.fire{width:118px}.far span{scale:.8;transform-origin:50% 100%}.far span:nth-child(1){margin:-34px 0 0 -14%}.far span:nth-child(2){margin-top:-52px}}
+@media (max-width:600px){#hayaletler .field{padding-bottom:96px}.moon{right:4%;top:-14px}.ghosts{gap:52px 10px}.gh{width:108px}.gh svg{width:80px}.gh.guest svg{width:64px}.gh .plate{font-size:11.5px;padding:5px 3px}.say{max-width:118px;font-size:12px}.fire{width:118px}.far span{scale:.8;transform-origin:50% 100%}.far span:nth-child(1){margin:-34px 0 0 -14%}.far span:nth-child(2){margin-top:-52px}}
 @media (prefers-reduced-motion:reduce){.gh .fl,.fire .flame{animation:none}.say{animation:none;opacity:1}}
 .deco0{position:absolute;inset:120px 0 0;pointer-events:none;z-index:0;overflow:hidden}.deco0 svg{position:absolute}
 .sw{position:relative;display:block;width:100%;max-width:120px}.sw::before{content:"";position:absolute;left:4%;right:4%;bottom:-6px;height:18px;border-radius:50%;background:radial-gradient(ellipse at 50% 40%,#8a6248 0 45%,#6d4b37 46% 70%,transparent 72%);z-index:-1}
@@ -880,11 +880,11 @@ function renderGhosts() {
     const other = crowd[(i + 1) % crowd.length];
     const say = crowd.length === 1 ? 'Şimdilik tek başımayım, arkadaş bekliyorum.' : x.guest || i % 2 ? 'Selam, ' + other.title + '!' : x.n + ' görev günü çalıştım, serbestim.';
     const inner = `<span class="say" aria-hidden="true">${esc(say)}</span><span class="fl"><svg viewBox="26 28 74 78" aria-hidden="true">${GHOST}</svg></span><span class="plate">${esc(x.title)}</span>`;
-    const st = `style="--d:${i * 4}s;--c:${cyc}s"`;
+    const st = `style="--dy:${Math.round((seed(x.id, 2) - .5) * 36)}px;--d:${i * 4}s;--c:${cyc}s"`;
     return x.guest ? `<div class="gh guest" ${st}>${inner}</div>` : `<button type="button" class="gh" data-ghost="${esc(x.id)}" aria-label="${esc(x.title)}: hayalet serbest. Ayrıntıyı göster." ${st}>${inner}</button>`;
   });
-  const half = Math.ceil(html.length / 2), row = a => a.length ? `<div class="circle">${a.join('')}</div>` : '';
-  $('ghosts').innerHTML = row(html.slice(0, half)) + FIRE + row(html.slice(half));
+  html.splice(Math.ceil(html.length / 2), 0, FIRE);
+  $('ghosts').innerHTML = html.join('');
 }
 $('ghosts').addEventListener('click', e => {
   const b = e.target.closest('[data-ghost]'), p = b && PLANS.find(x => x.id === b.dataset.ghost); if (!p) return;

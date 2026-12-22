@@ -199,8 +199,9 @@ textarea{resize:vertical;min-height:54px}.row2{display:grid;grid-template-column
 /* hayaletlerin buluşma alanı */
 .ghosts{position:relative;z-index:1;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:56px 26px;max-width:1100px;margin:0 auto}
 #hayaletler .field{min-height:420px}#hayaletler .field:has(.empty){min-height:340px}.ghosts .empty{flex:1;padding:40px 20px;font-size:16px}
-.far{position:absolute;inset:0;pointer-events:none;overflow:hidden}.far svg{position:absolute;height:auto;opacity:.6;filter:saturate(.6) brightness(.72)}
-@media (max-width:600px){.far svg{scale:.8}}
+.far{position:absolute;inset:0;pointer-events:none;overflow:hidden}.far span{position:absolute;filter:saturate(.65) brightness(.75)}.far svg{display:block;width:100%;height:auto;position:relative}
+.far span::before{content:"";position:absolute;left:-12%;right:-22%;bottom:-6%;height:20%;border-radius:50%;background:rgba(0,0,0,.4);filter:blur(2px)}
+@media (max-width:600px){#hayaletler .field{padding-bottom:110px}.far span{scale:.8}.far span:nth-child(5),.far span:nth-child(6){translate:0 60px}}
 .gh{--dy:0px;position:relative;width:132px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:center;transform:translateY(var(--dy))}
 button.gh{cursor:pointer}.gh svg{display:block;width:104px;height:auto;margin:0 auto;overflow:visible;filter:drop-shadow(0 0 14px rgba(255,255,255,.28))}
 .gh .fl{display:block;animation:ghFloat 5s ease-in-out infinite;animation-delay:var(--d)}
@@ -851,9 +852,10 @@ const freed = p => brokenN(p) >= PIECES;
 function renderGhosts() {
   const own = PLANS.filter(freed), ids = new Set(own.map(p => p.graveId));
   decoField(); if (!$('gdeco').innerHTML) { $('gdeco').innerHTML = $('deco').innerHTML; $('gdeco0').innerHTML = $('deco0').innerHTML;
-    // uzakta yedi küçük mezar, hafif eğri (sol %, üst px, genişlik px, eğim)
-    $('gfar').innerHTML = [[4, 84, 38, -3], [17, 72, 32, 2], [31, 80, 36, -2], [48, 70, 33, 4], [63, 82, 37, -4], [78, 73, 32, 2], [90, 86, 39, 3]]
-      .map(([x, y, w, r], i) => STONE_S('uzak' + i).replace('<svg class="s"', `<svg style="left:${x}%;top:${y}px;width:${w}px;transform:rotate(${r}deg)"`)).join(''); }
+    // yedi küçük mezar, perspektifli: derinlik 0 ufukta (küçük, soluk), 1 en önde (büyük, belirgin); sol %, derinlik, eğim
+    $('gfar').innerHTML = [[24, 0, 2], [68, .03, -2], [87, .1, 2], [6, .17, -3], [90, .5, 2], [10, .66, -2], [70, .94, 2]]
+      .map(([x, d, r], i) => { const w = Math.round(24 + d * 46);
+        return `<span style="left:${x}%;top:calc(${78 + Math.round(d * 12)}px + (100% - ${100 + w}px) * ${d});width:${w}px;opacity:${(.5 + d * .35).toFixed(2)}">${STONE_S('uzak' + i).replace('<svg class="s"', `<svg style="transform:rotate(${r}deg)"`)}</span>`; }).join(''); }
   if (!own.length) {
     $('ghostSum').textContent = 'Taşını kırdığın işlerin hayaletleri burada bir araya gelir.';
     $('ghosts').innerHTML = `<div class="empty">${PLANS.length ? 'Henüz serbest kalan hayaletin yok. Taşın kırılınca hayaletin buraya gelecek.' : 'Daha diriltmedin.'}</div>`; return;

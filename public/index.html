@@ -196,6 +196,20 @@ textarea{resize:vertical;min-height:54px}.row2{display:grid;grid-template-column
 .yard{position:relative;z-index:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:54px 30px;max-width:1300px;margin:0 auto;align-items:end}
 .g{--dx:0px;--dy:0px;--r:0deg;--sc:1;--lift:0px;transform:translate(calc(var(--dx) * var(--k,1)),calc(var(--dy) * var(--k,1) + var(--lift))) rotate(var(--r)) scale(var(--sc))}
 @media (max-width:600px){.yard{--k:.35;gap:44px 16px}}
+/* hayaletlerin buluşma alanı */
+.ghosts{position:relative;z-index:1;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:56px 26px;max-width:1100px;margin:0 auto}
+#hayaletler .field{min-height:420px}#hayaletler .field:has(.empty){min-height:340px}.ghosts .empty{flex:1;padding:40px 20px;font-size:16px}
+.gh{--dy:0px;position:relative;width:132px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:center;transform:translateY(var(--dy))}
+button.gh{cursor:pointer}.gh svg{display:block;width:104px;height:auto;margin:0 auto;overflow:visible;filter:drop-shadow(0 0 14px rgba(255,255,255,.28))}
+.gh .fl{display:block;animation:ghFloat 5s ease-in-out infinite;animation-delay:var(--d)}
+.gh .plate{display:inline-block;max-width:132px;margin-top:8px;overflow-wrap:anywhere}
+.gh.guest svg{width:78px;opacity:.55}.gh.guest .plate{opacity:.8}
+.say{position:absolute;left:50%;bottom:calc(100% + 4px);width:max-content;max-width:160px;transform:translateX(-50%);padding:6px 10px;border-radius:8px;background:#fff4e0;color:#2b2230;font-size:13px;line-height:1.3;opacity:0;animation:ghSay var(--c) var(--d) infinite;pointer-events:none;overflow-wrap:anywhere}
+.fire{width:150px;flex:none}.fire svg{display:block;width:100%;height:auto;overflow:visible}.fire .flame{animation:fl .6s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes ghFloat{0%,100%{transform:translate(0,0)}30%{transform:translate(7px,-12px)}65%{transform:translate(-7px,-5px)}}
+@keyframes ghSay{0%,2%{opacity:0}5%,30%{opacity:1}34%,100%{opacity:0}}
+@media (max-width:600px){.ghosts{gap:52px 10px}.gh{width:108px}.gh .plate,.say{max-width:112px}.gh svg{width:84px}.gh.guest svg{width:64px}.fire{width:120px}}
+@media (prefers-reduced-motion:reduce){.gh .fl,.fire .flame{animation:none}.say{animation:none;opacity:1}}
 .deco0{position:absolute;inset:120px 0 0;pointer-events:none;z-index:0;overflow:hidden}.deco0 svg{position:absolute}
 .sw{position:relative;display:block;width:100%;max-width:120px}.sw::before{content:"";position:absolute;left:4%;right:4%;bottom:-6px;height:18px;border-radius:50%;background:radial-gradient(ellipse at 50% 40%,#8a6248 0 45%,#6d4b37 46% 70%,transparent 72%);z-index:-1}
 .dec{position:relative;display:flex;align-items:end;justify-content:center;pointer-events:none;transform:translate(var(--dx,0),var(--dy,0))}.dec svg{width:var(--w,90px);height:auto;display:block}
@@ -323,6 +337,15 @@ footer{padding:26px max(5vw,16px);font-size:12px;color:var(--mut);text-align:cen
 
 <section class="band tabp" data-panel="planlar" id="planlar" aria-labelledby="hPlan">
   <div class="wrap"><h2 id="hPlan" class="sec">Diriltme planlarım</h2><p class="note" id="planSum"></p><ul class="plans" id="plans"></ul><h2 class="sec mineh">Gömdüklerim</h2><p class="note" id="mineSum"></p><ul class="plans" id="mine"></ul></div>
+</section>
+
+<section class="board tabp" data-panel="planlar" id="hayaletler" aria-labelledby="hGhost">
+  <div class="head"><div><h2 id="hGhost">Hayaletlerin buluşma yeri</h2><p id="ghostSum"></p></div></div>
+  <div class="field">
+    <svg class="hill" viewBox="0 0 1200 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60Q300 0 600 40T1200 30V80H0Z" fill="var(--g1)"/></svg>
+    <div class="deco0" id="gdeco0" aria-hidden="true"></div><div class="deco" id="gdeco" aria-hidden="true"></div>
+    <div class="ghosts" id="ghosts"></div>
+  </div>
 </section>
 
 <section class="band analiz tabp" data-panel="analiz" id="analiz" aria-labelledby="hAn">
@@ -627,7 +650,7 @@ async function loadStats() {
     $('sRevived').textContent = s.revived.toLocaleString('tr-TR');
     $('sCandles').textContent = s.candles.toLocaleString('tr-TR');
     $('sFlowers').textContent = s.flowers.toLocaleString('tr-TR');
-    all = top; setHues(top); render(); renderYard(); if (sel) showDetail();
+    all = top; setHues(top); render(); renderYard(); renderGhosts(); if (sel) showDetail();
   } catch (e) {}
 }
 
@@ -821,19 +844,51 @@ function remindHtml(p) {
   const t = remindTime(), hours = Array.from({ length: 18 }, (_, i) => pad(i + 6) + ':00');
   return `<div class="rmd" hidden><div class="rrow"><label>Saat <select data-rtime="${esc(p.id)}">${hours.map(h => `<option${h === t ? ' selected' : ''}>${h}</option>`).join('')}</select></label><a class="rbtn" data-rlink="google" href="${remindUrl(p.id, 'google', t)}" target="_blank" rel="noopener">Google Takvim'e ekle</a><a class="rbtn" data-rlink="ics" href="${remindUrl(p.id, 'ics', t)}" download="dirilt-hatirlatma.ics">Takvim dosyası (.ics)</a></div><small>3 hafta boyunca ${REMIND_WHEN[p.goal] || REMIND_WHEN[7]} bu saatte hatırlatır. Bildirim kendi takviminden gelir, siteyi açık tutman gerekmez. iPhone ve Outlook için takvim dosyasını aç.</small></div>`;
 }
+const FIRE = '<div class="fire" aria-hidden="true"><svg viewBox="0 0 150 90"><ellipse cx="75" cy="78" rx="66" ry="10" fill="#ffad42" opacity=".18"/><path class="flame" d="M75 14c16 18 22 32 14 46q-14 10-28 0c-8-14 4-24 14-46Z" fill="#ffad42"/><path class="flame" d="M75 36c8 10 9 17 5 24q-5 4-10 0c-4-7 0-14 5-24Z" fill="#ffe08a"/><path d="M48 72l54-12M48 60l54 12" stroke="#8a6248" stroke-width="9" stroke-linecap="round"/><path d="M6 76h26M118 76h26" stroke="#6d4b37" stroke-width="13" stroke-linecap="round"/></svg></div>';
+const freed = p => brokenN(p) >= PIECES;
+function renderGhosts() {
+  const own = PLANS.filter(freed), ids = new Set(own.map(p => p.graveId));
+  decoField(); if (!$('gdeco').innerHTML) { $('gdeco').innerHTML = $('deco').innerHTML; $('gdeco0').innerHTML = $('deco0').innerHTML; }
+  if (!own.length) {
+    $('ghostSum').textContent = 'Taşını kırdığın işlerin hayaletleri burada bir araya gelir.';
+    $('ghosts').innerHTML = `<div class="empty">${PLANS.length ? 'Henüz serbest kalan hayaletin yok. Taşın kırılınca hayaletin buraya gelecek.' : 'Daha diriltmedin.'}</div>`; return;
+  }
+  const guests = all.filter(g => Number(g.revived_broken) > 0 && !ids.has(g.id)).slice(0, 12);
+  $('ghostSum').textContent = 'Serbest kalan hayaletlerin burada. Birine dokun, neyi başardığını gör.' + (guests.length ? ' Soluk olanlar başkalarının dirilttiği işler.' : '');
+  const crowd = [...own.map(p => ({ id: p.id, title: p.title || '', n: need(p) })), ...guests.map(g => ({ id: g.id, title: g.title, guest: true }))];
+  const cyc = Math.max(12, crowd.length * 4);
+  const html = crowd.map((x, i) => {
+    const other = crowd[(i + 1) % crowd.length];
+    const say = crowd.length === 1 ? 'Şimdilik tek başımayım, arkadaş bekliyorum.' : x.guest || i % 2 ? 'Selam, ' + other.title + '!' : x.n + ' görev günü çalıştım, serbestim.';
+    const inner = `<span class="say" aria-hidden="true">${esc(say)}</span><span class="fl"><svg viewBox="26 28 74 78" aria-hidden="true">${GHOST}</svg></span><span class="plate">${esc(x.title)}</span>`;
+    const st = `style="--dy:${Math.round((seed(x.id, 2) - .5) * 36)}px;--d:${i * 4}s;--c:${cyc}s"`;
+    return x.guest ? `<div class="gh guest" ${st}>${inner}</div>` : `<button type="button" class="gh" data-ghost="${esc(x.id)}" aria-label="${esc(x.title)}: hayalet serbest. Ayrıntıyı göster." ${st}>${inner}</button>`;
+  });
+  html.splice(Math.ceil(html.length / 2), 0, FIRE);
+  $('ghosts').innerHTML = html.join('');
+}
+$('ghosts').addEventListener('click', e => {
+  const b = e.target.closest('[data-ghost]'), p = b && PLANS.find(x => x.id === b.dataset.ghost); if (!p) return;
+  showModal(`<div class="cele">${graveSvg(p, 120)}<h3>${esc(p.title || '')}</h3><p>${need(p)} görev gününü tamamladın, taş kırıldı.<br>İlk adımın: ${esc(p.step)}</p><div class="shbtns"><button type="button" class="cta" id="ghShare">Paylaş</button><button type="button" class="seemore" id="ghEnd">Yeniden göm</button></div></div>`);
+  $('ghShare').addEventListener('click', () => shareRevival(p));
+  $('ghEnd').addEventListener('click', async ev => {
+    const t = ev.currentTarget; if (!t.dataset.sure) { t.dataset.sure = '1'; t.textContent = 'Emin misin? Hayalet gider'; return; }
+    try { await api('/api/revivals/' + encodeURIComponent(p.id) + '/abandon', {}); closeModal(); toast('İş yeniden gömüldü. İstediğin zaman sıfırdan diriltebilirsin.'); loadPlans(); refresh(); } catch (err) { toast(err.message); }
+  });
+});
 const pad = n => String(n).padStart(2, '0');
 async function loadPlans() {
   try {
     loadMine();
     const list = await api('/api/revivals');
-    PLANS = list; render(); if (!list.length) { $('plans').innerHTML = '<li class="noPlans"><a href="#taslar" class="outline">Mezar taşlarına git →</a></li>'; $('planSum').textContent = 'Henüz bir iş diriltmedin. Bir mezar taşını aç ve "Diriltiyorum" de; ilk adımın burada gün gün takip edilir.'; return; }
+    PLANS = list; render(); renderGhosts(); if (!list.length) { $('plans').innerHTML = '<li class="noPlans"><a href="#taslar" class="outline">Mezar taşlarına git →</a></li>'; $('planSum').textContent = 'Henüz bir iş diriltmedin. Bir mezar taşını aç ve "Diriltiyorum" de; ilk adımın burada gün gün takip edilir.'; return; }
     const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
     const today = noon(Date.now());
     const days14 = Array.from({ length: 14 }, (_, i) => { const d = new Date(today); d.setDate(d.getDate() - 13 + i); return d; });
-    PLANS = list;
     list.sort((a, b) => sleeping(a) - sleeping(b));
-    const forecast = conditions(list.filter(p => p.city && OUTDOOR.includes(p.cat)).map(p => p.city));
-    $('plans').innerHTML = list.map(p => {
+    const going = list.filter(p => !freed(p));
+    const forecast = conditions(going.filter(p => p.city && OUTDOOR.includes(p.cat)).map(p => p.city));
+    $('plans').innerHTML = !going.length ? '<li class="noPlans"><p>Süren planın yok. Serbest kalan hayaletlerin aşağıda buluşuyor.</p><a href="#hayaletler" class="outline">Hayaletlerine git</a></li>' : going.map(p => {
       const ds = p.days || [], bs = p.bdays || [], pr = progress(p), cur = pr.cur;
       const sd = startDay(p), zz = sleeping(p), wk7 = (() => { const d = new Date(today); d.setDate(d.getDate() - 6); return iso(d); })();
       const cells = days14.map(d => { const k = iso(d), on = ds.includes(k), b = bs.includes(k), t = k === iso(today);
@@ -857,8 +912,8 @@ async function loadPlans() {
       if (Object.values(cond).some(c=>c && (c.weather || c.holiday))) $('plans').insertAdjacentHTML('beforeend','<li class="src">Hava verisi Open-Meteo, resmî tatiller Nager.Date.</li>');
     });
     const active = list.filter(p => (p.days || []).length).length;
-    const broken = list.filter(p => brokenN(p) >= PIECES).length;
-    $('planSum').textContent = list.length + ' iş dirilttin, ' + active + ' tanesinde en az bir gün çalıştın. Kırdığın mezar taşı: ' + broken + '. Çalıştığın günlere dokunarak işaretle.';
+    const broken = list.length - going.length;
+    $('planSum').textContent = list.length + ' iş dirilttin, ' + active + ' tanesinde en az bir gün çalıştın. Kırdığın mezar taşı: ' + broken + '.' + (going.length ? ' Çalıştığın günlere dokunarak işaretle.' : '');
   } catch (e) { console.error('plans', e); }
 }
 async function loadAnalytics() {
@@ -947,7 +1002,7 @@ function breakScene(p, total) {
   const crack = `M${m[0].toFixed(1)} ${(top + 2).toFixed(1)}l4 ${((bot - top) * .3).toFixed(1)}-6 ${((bot - top) * .3).toFixed(1)}l5 ${((bot - top) * .3).toFixed(1)}`;
   const el = document.createElement('div'); el.className = 'bs'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Mezar kırıldı');
   el.innerHTML = `<div class="bs-moon"></div><div class="bs-in"><p class="bs-top">${esc(dirilttin(p.title))}</p><svg class="bs-art" viewBox="-40 62 200 116" aria-hidden="true"><ellipse class="bs-halo" cx="60" cy="112" rx="46" ry="46" fill="#c9b8ff"/><g fill="${side}" stroke="#3b2f4a" stroke-opacity=".25" stroke-width="2">${pile}</g><g class="bs-last" style="--dy:${(158 - m[1]).toFixed(1)}px"><path d="${polyD(c)}" fill="${col}" stroke="#3b2f4a" stroke-opacity=".35" stroke-width="1.2"/><path class="bs-crk" d="${crack}" fill="none" stroke="#3b2f4a" stroke-opacity=".6" stroke-width="1.6" stroke-linecap="round"/></g><g class="bs-dust"><circle cx="${m[0].toFixed(0)}" cy="160" r="14" fill="#d9ceff" opacity=".5"/><circle cx="${(m[0] + 22).toFixed(0)}" cy="158" r="10" fill="#d9ceff" opacity=".45"/></g><rect x="0" y="150" width="120" height="6" rx="2" fill="#a9a9a9"/><g transform="translate(0 40)"><g class="bs-ghost"><g class="bs-drift"><g class="bs-sway">${GHOST}</g></g></g></g></svg><p class="bs-mc">${STAR}DİRİLİŞ TAMAMLANDI${STAR}</p><p class="bs-t">${need(p)} görev gününü tamamladın. Mezar kırıldı, iş artık özgür.<br>Kırdığın mezar taşı: ${total}</p><p class="bs-q">“Sonunda çıktım! Teşekkürler.”</p><div class="bs-btn"><button type="button" class="cta" data-bs="share">Paylaş</button><button type="button" class="seemore" data-bs="again">Tekrar izle</button><button type="button" class="seemore" data-bs="close">Kapat</button></div></div>`;
-  const last = document.activeElement, close = () => { el.remove(); document.body.style.overflow = ''; document.removeEventListener('keydown', esc1); if (last) last.focus(); };
+  const last = document.activeElement, close = () => { el.remove(); document.body.style.overflow = ''; document.removeEventListener('keydown', esc1); if (PLANS.some(q => q.id === p.id)) { $('hayaletler').scrollIntoView({ block: 'start' }); $('ghosts').querySelector('[data-ghost="' + p.id + '"]')?.focus({ preventScroll: true }); } else if (last) last.focus(); };
   const esc1 = e => { if (e.key === 'Escape') close(); };
   el.addEventListener('click', e => { const b = e.target.closest('[data-bs]'); if (!b) return; if (b.dataset.bs === 'again') { document.removeEventListener('keydown', esc1); breakScene(p, total); return; } close(); if (b.dataset.bs === 'share') shareRevival(p); });
   document.addEventListener('keydown', esc1); document.body.appendChild(el); document.body.style.overflow = 'hidden'; setTimeout(() => el.querySelector('[data-bs=share]').focus({ preventScroll: true }), 6900);
@@ -1017,13 +1072,14 @@ $('plans').addEventListener('click', async e => {
 });
 const lastCity = () => { try { return localStorage.getItem('mezarlik-sehir') || ''; } catch (e) { return ''; } };
 function revivedHtml(p) {
+  if (freed(p)) return `<div class="revive"><h3>Bu taşı kırdın</h3><p>${need(p)} görev gününü tamamladın. Hayaleti buluşma yerinde.</p><button type="button" class="cta" id="rvGoPlan">Hayaletimi gör</button></div>`;
   return `<div class="revive"><h3>Bu işi zaten dirilttin</h3><p>${need(p)} görev gününden ${Math.min(counted(p), need(p))} tanesini tamamladın. Devam etmek için planına git.</p><button type="button" class="cta" id="rvGoPlan">Diriltme planıma git</button></div>`;
 }
 function openModal(id) {
   const g = all.find(x => x.id === id) || graves.find(x => x.id === id); if (!g) return;
   if (!openId) lastFocus = document.activeElement;
   const had = PLANS.find(p => p.graveId === id);
-  if (had) { openId = id; $('mBody').innerHTML = stone(g) + revivedHtml(had) + `<div class="share"><button type="button" class="seemore" id="shBtn">Paylaşılabilir görsel oluştur</button><div id="shOut"></div></div>`; $('shBtn').addEventListener('click', () => makeShare(g)); $('rvGoPlan').addEventListener('click', () => { closeModal(); showTab('planlar'); }); $('modal').hidden = false; document.body.style.overflow = 'hidden'; $('mClose').focus(); return; }
+  if (had) { openId = id; $('mBody').innerHTML = stone(g) + revivedHtml(had) + `<div class="share"><button type="button" class="seemore" id="shBtn">Paylaşılabilir görsel oluştur</button><div id="shOut"></div></div>`; $('shBtn').addEventListener('click', () => makeShare(g)); $('rvGoPlan').addEventListener('click', () => { closeModal(); showTab(freed(had) ? 'hayaletler' : 'planlar'); }); $('modal').hidden = false; document.body.style.overflow = 'hidden'; $('mClose').focus(); return; }
   openId = id; $('mBody').innerHTML = stone(g) + `<form class="revive" id="rvForm" novalidate><h3>Dirilt: küçük bir adımla yeniden başla</h3><label for="rvStep">İlk adımın ne olsun?</label><input id="rvStep" maxlength="140" placeholder="Örn. Her akşam 20 dakika yürüyüş"><p class="sug">Öneri: <button type="button" id="rvSug">${esc(SUGGEST[g.cause] || SUGGEST['Diğer'])}</button> <small>(dokununca yazılır)</small></p>${OUTDOOR.includes(g.cat) ? `<label for="rvB">Hava kötü olursa ne yaparsın? <small>(isteğe bağlı)</small></label><input id="rvB" maxlength="140" placeholder="Örn. Evde 15 dakika egzersiz videosu"><label for="rvCity">Şehrin <small>(hava durumu için)</small></label><select id="rvCity"><option value="">Seçmek istemiyorum</option>${CITIES.map(c => `<option${c === lastCity() ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select>` : ''}<div class="goals" id="rvGoals" role="radiogroup" aria-labelledby="rvGq"><h4 id="rvGq">Haftada kaç gün yapabilirsin?</h4><div class="gg">${GOALS.map(x => `<button type="button" role="radio" aria-checked="false" data-goal="${x[0]}"><b>${x[1].replace('Haftada ', '')}</b><small>${x[2]}</small></button>`).join('')}</div><p>Mezar, hedefine göre üç haftada kırılır: haftada hedeflediğin kadar gün işaretlemen yeter.</p></div><p class="err" id="rvErr" role="alert"></p><button class="cta" type="submit">Diriltiyorum</button></form><div class="share"><button type="button" class="seemore" id="shBtn">Paylaşılabilir görsel oluştur</button><div id="shOut"></div></div>`;
   $('shBtn').addEventListener('click', () => makeShare(g));
   $('rvSug').addEventListener('click', () => { $('rvStep').value = $('rvSug').textContent; $('rvErr').textContent = ''; $('rvStep').focus(); });
@@ -1118,7 +1174,7 @@ api('/api/meta').then(m => {
   CITIES = m.cities || [];
 }).catch(() => {});
 $('fCat').addEventListener('change', () => { const o = $('fCat').value === 'Diğer'; $('fCatOther').hidden = !o; if (o) $('fCatOther').focus(); });
-const TAB_OF = { anasayfa:'gom', gom:'gom', taslar:'gom', buyuk:'gom', planlar:'planlar', analiz:'analiz', disiplin:'disiplin', ekip:'ekip' };
+const TAB_OF = { anasayfa:'gom', gom:'gom', taslar:'gom', buyuk:'gom', planlar:'planlar', hayaletler:'planlar', analiz:'analiz', disiplin:'disiplin', ekip:'ekip' };
 const links = [...document.querySelectorAll('.sections [data-tab]')];
 const mast = document.querySelector('.mast');
 let currentPanel = 'gom', currentLink = '', scrollFrame = 0;
@@ -1145,7 +1201,7 @@ function showTab(name, push=true) {
   document.querySelectorAll('.tabp').forEach(p=>p.hidden=p.dataset.panel!==t);
   highlight(t);
   if (push && location.hash!=='#'+name) history.pushState({panel:t},'','#'+name);
-  if (t==='planlar') loadPlans();
+  if (t==='planlar') { const l = loadPlans(); if (name==='hayaletler') { l.then(()=>$(name).scrollIntoView({block:'start'})); return; } }
   if (t==='analiz') loadAnalytics();
   if (name==='gom') { if(!$('burial').open) $('burial').showModal(); $('fTitle').focus(); return; }
   if (['buyuk','taslar'].includes(name)) $(name).scrollIntoView({block:'start'});
@@ -1305,7 +1361,10 @@ $('runTimer').onclick=async()=>{
     $('runTimer').disabled=true;
     try {
       await api('/api/revivals/'+encodeURIComponent(focusId)+'/day',{day:new Date().toLocaleDateString('en-CA',{timeZone:'Europe/Istanbul'}),mark:true});
-      focusId=null;resetClock();$('clockBox').close();showTab('planlar');loadAnalytics();toast('Bugün planına işlendi. Küçük bir adım daha!');
+      const id=focusId;focusId=null;resetClock();$('clockBox').close();showTab('planlar');await loadPlans();loadAnalytics();
+      const now=PLANS.find(x=>x.id===id);
+      if(now&&freed(now)&&!seenMs(id+':kirildi'))celebrate(now,PLANS.filter(freed).length);
+      else toast('Bugün planına işlendi. Küçük bir adım daha!');
     }catch(e){$('focusNote').textContent=e.message;}
     finally{$('runTimer').disabled=false;}
     return;

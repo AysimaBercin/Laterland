@@ -8,7 +8,21 @@ Yarım bıraktığın projeleri, alışkanlıkları ve hedefleri komik bir mezar
 
 ## Test
 
-`npm test` komutu ayrı bir geçici sunucuda form doğrulamasını, mum bakiyesini, plan sahipliğini, tekrarlanan gün kaydını, analizleri ve yerel varlıkları sınar.
+`npm test` komutu ayrı bir geçici sunucuda form doğrulamasını, mum bakiyesini, plan sahipliğini, kötüye kullanım sınırlarını, analizleri ve sayfaları sınar. İki grup test ek kurulum ister, yoksa atlanır:
+
+- **Tarayıcı testleri:** `npm i --no-save playwright && npx playwright install chromium`
+- **PostgreSQL ve yedek testleri:** `TEST_DATABASE_URL` bir PostgreSQL adresi olmalı. Testler yalnız `laterland_test_` ile başlayan kendi şemalarını silip kurar.
+
+## Yedek
+
+Render'ın ücretsiz PostgreSQL'i 30 gün sonra kapanır ve yedek vermez. Yedek almak için bağlantı adresini (Render > veritabanı > External Database URL) `DATABASE_URL` olarak tanımla:
+
+```
+node scripts/yedek.js al yedek.json      # veritabanını dosyaya kopyalar
+node scripts/yedek.js yukle yedek.json   # dosyayı DATABASE_URL'deki yeni veritabanına ekler
+```
+
+Yükleme var olan kayıtları silmez ya da değiştirmez. Yedek dosyası ziyaretçi kimliklerini içerir, paylaşma ve depoya ekleme.
 
 ## Yerelde çalıştırma
 ```
@@ -19,9 +33,9 @@ node server.js   # DATABASE_URL yoksa bellek içi depolama kullanır
 ## API
 - `GET /api/graves?sort=new|mourned&cat=...`
 - `POST /api/graves` `{title, cat, cause, epitaph, born, died, by}`
-- `POST /api/graves/:id/candle|flower|metoo` (mum hakkı harcar; çiçek ve "ben de" ücretsiz)
-- `POST /api/graves/:id/sil` ve `/duzenle` `{title, epitaph, lesson}`: yalnızca taşı gömen tarayıcı yapabilir
-- `POST /api/graves/:id/bildir`: uygunsuz içerik bildirimi; 3 farklı kişi bildirince taş listeden gizlenir (silinmez)
+- `POST /api/graves/:id/candle|flower|metoo` (mum hakkı harcar; çiçek ve "ben de" ücretsizdir, her kişiden bir kez sayılır)
+- `POST /api/graves/:id/sil` ve `/duzenle` `{title, epitaph, lesson}`: yalnızca taşı gömen tarayıcı yapabilir. Silinen taşı dirilten başkalarının planları kalır
+- `POST /api/graves/:id/bildir`: uygunsuz içerik bildirimi; 3 farklı bağlantıdan (IP) bildirilince taş listeden gizlenir (silinmez)
 - `GET /api/stats` toplam iş, en az bir kez diriltilen farklı iş, mum ve çiçek sayılarını döndürür.
 - `GET /api/analytics?days=7` seçili dönemde gömülen işleri ve bu işlerin diriltme planlarını inceler. 0 tüm kayıtları, 7 ve 30 bugünü de içeren son günleri seçer. Haftalık grafik her zaman son 7 günü Türkiye saatine göre gösterir.
 - `POST /api/revivals/:id/day` için `{ "day": "YYYY-MM-DD", "mark": true }` bir günü ikinci kez kaydedince önceki işareti kaldırmaz. Odak sayacı yalnızca açık sayfada çalışır. Takvime kayıt kullanıcı onayıyla yapılır.

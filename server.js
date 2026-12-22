@@ -3,6 +3,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const hesap = require('./hesap');
 
 const PORT = process.env.PORT || 3000;
 const CATS = ['Spor', 'Dil öğrenme', 'Yan proje', 'Diyet', 'Kitap', 'Ders', 'Hobi', 'Diğer'];
@@ -15,9 +16,31 @@ const REACTIONS = { candle: 'candles', flower: 'flowers', metoo: 'metoo' };
 const CITIES = { 'İstanbul': [41.01, 28.98], 'Ankara': [39.93, 32.86], 'İzmir': [38.42, 27.14], 'Bursa': [40.19, 29.06], 'Antalya': [36.90, 30.70], 'Eskişehir': [39.78, 30.52], 'Konya': [37.87, 32.48], 'Adana': [37.00, 35.32], 'Gaziantep': [37.07, 37.38], 'Kayseri': [38.73, 35.48], 'Samsun': [41.29, 36.33], 'Trabzon': [41.00, 39.72], 'Diyarbakır': [37.91, 40.24], 'Erzurum': [39.90, 41.27], 'Denizli': [37.78, 29.09] };
 
 // ---------- Depolama: DATABASE_URL varsa PostgreSQL, yoksa bellek (yerel geliştirme) ----------
+// Hoş geldin mumu ve aynı taşın ödülü iki kez sayılmaz.
+const tasinanMum = (mum, tekrar, yeniHesap) => yeniHesap ? mum - 1 : Math.max(0, mum - 1 - REVIVE_REWARD * tekrar);
 let store, salt = crypto.randomBytes(32).toString('hex');
 if (process.env.DATABASE_URL) {
   const { baglan, kur, tuz } = require('./sema');
+  async function islem(pool, f) {
+    const c = await pool.connect();
+    try { await c.query('BEGIN'); const v = await f(c); await c.query('COMMIT'); return v; }
+    catch (e) { await c.query('ROLLBACK').catch(() => {}); throw e; }
+    finally { c.release(); }
+  }
+  // Misafirin taşlarını, planlarını ve mumlarını hesaba geçirir. Hepsi tek işlemde olur, yarım kalmaz.
+  async function tasi(c, eski, vid, yeniHesap) {
+    const mum = (await c.query('SELECT candles FROM visitors WHERE id = $1 FOR UPDATE', [eski])).rows[0];
+    const tekrar = (await c.query('SELECT count(*)::int AS n FROM rewards a JOIN rewards b USING (grave_id) WHERE a.visitor = $1 AND b.visitor = $2', [eski, vid])).rows[0].n;
+    await c.query('UPDATE graves SET owner = $2 WHERE owner = $1', [eski, vid]);
+    await c.query('UPDATE revivals SET visitor = $2 WHERE visitor = $1', [eski, vid]);
+    for (const [t, s] of [['reactions', 'grave_id, kind, created_at'], ['rewards', 'grave_id'], ['reports', 'grave_id, reason, created_at, ip_hash']]) {
+      await c.query(`INSERT INTO ${t} (visitor, ${s}) SELECT $2, ${s} FROM ${t} WHERE visitor = $1 ON CONFLICT DO NOTHING`, [eski, vid]);
+      await c.query(`DELETE FROM ${t} WHERE visitor = $1`, [eski]);
+    }
+    if (!mum) return;
+    await c.query('UPDATE visitors SET candles = 0 WHERE id = $1', [eski]);
+    await c.query('UPDATE visitors SET candles = candles + $2 WHERE id = $1', [vid, tasinanMum(mum.candles, tekrar, yeniHesap)]);
+  }
   const pool = baglan(process.env.DATABASE_URL);
   store = {
     async init() { await kur(pool); salt = await tuz(pool); },
@@ -90,6 +113,43 @@ if (process.env.DATABASE_URL) {
       const { rows } = await pool.query('INSERT INTO rewards (visitor, grave_id) VALUES ($1,$2) ON CONFLICT DO NOTHING RETURNING 1', [vid, graveId]);
       return rows[0] ? { ...await this.earn(vid, n), odul: n } : { ...await this.me(vid), odul: 0 };
     },
+    // ----- Üyelik -----
+    async oturum(ozet) {
+      const { rows } = await pool.query('SELECT a.username AS ad, a.visitor AS vid, a.pass_hash AS ozet FROM sessions s JOIN accounts a USING (username) WHERE s.token_hash = $1 AND s.expires_at > now()', [ozet]);
+      return rows[0] || null;
+    },
+    async hesapBul(ad) { return (await pool.query('SELECT username AS ad, visitor AS vid, pass_hash AS ozet FROM accounts WHERE username = $1', [ad])).rows[0] || null; },
+    async hesapAc(ad, ozet, misafir) {
+      return islem(pool, async c => {
+        const vid = hesap.yeniKimlik();
+        const { rows } = await c.query('INSERT INTO accounts (username, pass_hash, visitor) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING RETURNING 1', [ad, ozet, vid]);
+        if (!rows[0]) return null;
+        await c.query('INSERT INTO visitors (id) VALUES ($1)', [vid]);
+        if (misafir) await tasi(c, misafir, vid, true);
+        return { ad, vid };
+      });
+    },
+    async misafirTasi(misafir, vid) { return islem(pool, c => tasi(c, misafir, vid, false)); },
+    async oturumAc(ozet, ad) {
+      await pool.query('DELETE FROM sessions WHERE expires_at < now()');
+      await pool.query('INSERT INTO sessions (token_hash, username, expires_at) VALUES ($1, $2, now() + make_interval(days => $3))', [ozet, ad, hesap.OTURUM_GUN]);
+    },
+    async oturumKapat(ozet) { await pool.query('DELETE FROM sessions WHERE token_hash = $1', [ozet]); },
+    async sifreDegis(ad, ozet, kalan) {
+      await islem(pool, async c => {
+        await c.query('UPDATE accounts SET pass_hash = $2 WHERE username = $1', [ad, ozet]);
+        await c.query('DELETE FROM sessions WHERE username = $1 AND token_hash <> $2', [ad, kalan]);
+      });
+    },
+    // Taşlar mezarlıkta sahipsiz kalır; planlar, tepkiler ve hesap silinir.
+    async hesapSil(ad, vid) {
+      await islem(pool, async c => {
+        await c.query('UPDATE graves SET owner = NULL WHERE owner = $1', [vid]);
+        for (const t of ['revivals', 'reactions', 'rewards', 'reports']) await c.query(`DELETE FROM ${t} WHERE visitor = $1`, [vid]);
+        await c.query('DELETE FROM visitors WHERE id = $1', [vid]);
+        await c.query('DELETE FROM accounts WHERE username = $1', [ad]);
+      });
+    },
     async me(id) {
       await pool.query(`INSERT INTO visitors (id) VALUES ($1) ON CONFLICT DO NOTHING`, [id]);
       const { rows } = await pool.query(`SELECT candles FROM visitors WHERE id = $1`, [id]);
@@ -156,6 +216,16 @@ if (process.env.DATABASE_URL) {
   };
 } else {
   const mem = []; const vis = new Map(); const revs = []; const reacted = new Set(); const rewarded = new Set();
+  const hesaplar = new Map(), oturumlar = new Map();
+  function tasi(eski, vid, yeniHesap) {
+    let tekrar = 0;
+    mem.forEach(g => { if (g.owner === eski) g.owner = vid; });
+    revs.forEach(r => { if (r.visitor === eski) r.visitor = vid; });
+    for (const k of [...reacted]) { const [g, v, t] = k.split(','); if (v === eski) { reacted.delete(k); reacted.add([g, vid, t].join()); } }
+    for (const k of [...rewarded]) { const [v, g] = k.split(','); if (v === eski) { rewarded.delete(k); if (rewarded.has(vid + ',' + g)) tekrar++; rewarded.add(vid + ',' + g); } }
+    if (!vis.has(eski)) return;
+    vis.set(vid, vis.get(vid) + tasinanMum(vis.get(eski), tekrar, yeniHesap)); vis.set(eski, 0);
+  }
   store = {
     async init() {},
     async list(sort, cat) {
@@ -170,6 +240,21 @@ if (process.env.DATABASE_URL) {
       mem.push(x); const { owner, ...out } = x; return out;
     },
     async mine(vid) { return mem.filter(g => g.owner === vid).reverse().slice(0, 20).map(({ owner, ...g }) => g); },
+    async oturum(ozet) { const o = oturumlar.get(ozet); return o && o.bitis > Date.now() ? { ...hesaplar.get(o.ad) } : null; },
+    async hesapBul(ad) { return hesaplar.get(ad) || null; },
+    async hesapAc(ad, ozet, misafir) { if (hesaplar.has(ad)) return null; const h = { ad, ozet, vid: hesap.yeniKimlik() }; hesaplar.set(ad, h); vis.set(h.vid, 1); if (misafir) tasi(misafir, h.vid, true); return h; },
+    async misafirTasi(misafir, vid) { await this.me(vid); tasi(misafir, vid, false); },
+    async oturumAc(ozet, ad) { oturumlar.set(ozet, { ad, bitis: Date.now() + hesap.OTURUM_GUN * 864e5 }); },
+    async oturumKapat(ozet) { oturumlar.delete(ozet); },
+    async sifreDegis(ad, ozet, kalan) { hesaplar.get(ad).ozet = ozet; for (const [k, o] of oturumlar) if (o.ad === ad && k !== kalan) oturumlar.delete(k); },
+    async hesapSil(ad, vid) {
+      mem.forEach(g => { if (g.owner === vid) g.owner = null; });
+      for (let j = revs.length - 1; j >= 0; j--) if (revs[j].visitor === vid) revs.splice(j, 1);
+      for (const k of [...reacted]) if (k.split(',')[1] === vid) reacted.delete(k);
+      for (const k of [...rewarded]) if (k.split(',')[0] === vid) rewarded.delete(k);
+      for (const [k, o] of oturumlar) if (o.ad === ad) oturumlar.delete(k);
+      vis.delete(vid); hesaplar.delete(ad);
+    },
     async me(id) { if (!vis.has(id)) vis.set(id, 1); return { candles: vis.get(id) }; },
     async earn(id, n) { await this.me(id); vis.set(id, vis.get(id) + n); return { candles: vis.get(id) }; },
     async spend(id) { await this.me(id); if (vis.get(id) < 1) return null; vis.set(id, vis.get(id) - 1); return { candles: vis.get(id) }; },
@@ -421,12 +506,62 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=86400' });
       return res.end(fs.readFileSync(path.join(__dirname, 'public', 'og.png')));
     }
-    const vid = /^[a-zA-Z0-9-]{8,64}$/.test(req.headers['x-visitor'] || '') ? req.headers['x-visitor'] : null;
+    // Giriş yapan, hesabının kimliğiyle; yapmayan, tarayıcısının rastgele kimliğiyle tanınır. Hesap kimliği başlıkla taklit edilemez.
+    const baslik = req.headers['x-visitor'] || '';
+    const misafir = /^[a-zA-Z0-9-]{8,64}$/.test(baslik) && !baslik.startsWith(hesap.ONEK) ? baslik : null;
+    const anahtar = url.pathname.startsWith('/api/') ? hesap.cerezOku(req.headers) : null;
+    const uye = anahtar ? await store.oturum(hesap.anahtarOzeti(anahtar)) : null;
+    const vid = uye ? uye.vid : misafir;
     if (req.method === 'GET' && (url.pathname === '/disiplin' || url.pathname === '/disiplin.html')) { res.writeHead(302, { Location: '/#disiplin' }); return res.end(); }
     if (req.method === 'GET' && (url.pathname === '/mezarlik' || url.pathname === '/bahce.html')) { res.writeHead(302, { Location: '/#buyuk' }); return res.end(); }
     if (req.method === 'GET' && url.pathname === '/api/me') {
       if (!vid) return send(res, 400, { error: 'Ziyaretçi kimliği eksik.' });
-      return send(res, 200, await store.me(vid));
+      return send(res, 200, { ...await store.me(vid), hesap: uye ? uye.ad : null });
+    }
+    const hs = url.pathname.match(/^\/api\/hesap\/(ac|gir|cik|sifre|sil)$/);
+    if (req.method === 'POST' && hs) {
+      if (limited(ip)) return send(res, 429, { error: 'Biraz yavaş, bir dakika dinlen.' });
+      const b = await readBody(req), guvenli = !!process.env.RENDER;
+      const girisYap = async ad => {
+        const yeni = hesap.yeniAnahtar();
+        if (anahtar) await store.oturumKapat(hesap.anahtarOzeti(anahtar));
+        await store.oturumAc(hesap.anahtarOzeti(yeni), ad);
+        res.setHeader('Set-Cookie', hesap.cerez(yeni, guvenli));
+      };
+      const cok = () => send(res, 429, { error: 'Çok fazla yanlış deneme oldu. 15 dakika sonra yeniden dene.' });
+      if (hs[1] === 'cik') {
+        if (anahtar) await store.oturumKapat(hesap.anahtarOzeti(anahtar));
+        res.setHeader('Set-Cookie', hesap.cerez(null, guvenli));
+        return send(res, 200, { ok: true });
+      }
+      if (hs[1] === 'ac') {
+        const ad = hesap.adDuzelt(b.ad), hata = hesap.kuralHatasi(ad, b.sifre) || badText(ad);
+        if (hata) return send(res, 400, { error: hata });
+        const h = await store.hesapAc(ad, await hesap.ozetle(b.sifre), b.aktar === true ? misafir : null);
+        if (!h) return send(res, 409, { error: 'Bu kullanıcı adı alınmış.' });
+        await girisYap(ad);
+        return send(res, 201, { ...await store.me(h.vid), hesap: ad });
+      }
+      if (typeof b.sifre !== 'string' || b.sifre.length > 100) return send(res, 400, { error: 'Şifreni yaz.' });
+      if (hs[1] === 'gir') {
+        const ad = hesap.adDuzelt(b.ad).slice(0, 20), iade = hesap.denemeHakki(ad, ip);
+        if (!iade) return cok();
+        const h = await store.hesapBul(ad);
+        if (!await hesap.dogrula(b.sifre, h && h.ozet)) return send(res, 401, { error: 'Kullanıcı adı ya da şifre yanlış.' });
+        iade();
+        if (b.aktar === true && misafir) await store.misafirTasi(misafir, h.vid);
+        await girisYap(ad);
+        return send(res, 200, { ...await store.me(h.vid), hesap: ad });
+      }
+      // Şifre değiştirme ve hesap silme: oturum açık olsa da şifre yeniden sorulur.
+      if (!uye) return send(res, 401, { error: 'Önce giriş yap.' });
+      const hata = hs[1] === 'sifre' && hesap.sifreHatasi(b.yeni, uye.ad); if (hata) return send(res, 400, { error: hata });
+      const iade = hesap.denemeHakki(uye.ad, ip); if (!iade) return cok();
+      if (!await hesap.dogrula(b.sifre, uye.ozet)) return send(res, 401, { error: 'Şifren yanlış.' });
+      iade();
+      if (hs[1] === 'sifre') await store.sifreDegis(uye.ad, await hesap.ozetle(b.yeni), hesap.anahtarOzeti(anahtar));
+      else { await store.hesapSil(uye.ad, uye.vid); res.setHeader('Set-Cookie', hesap.cerez(null, guvenli)); }
+      return send(res, 200, { ok: true });
     }
     if (req.method === 'GET' && url.pathname === '/api/meta') return send(res, 200, { cats: CATS, causes: CAUSES, cities: Object.keys(CITIES) });
     if (req.method === 'GET' && url.pathname === '/api/conditions') {

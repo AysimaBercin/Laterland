@@ -5,7 +5,8 @@
 const fs = require('fs');
 const { baglan, kur } = require('../sema');
 
-const TABLOLAR = ['settings', 'visitors', 'graves', 'revivals', 'rewards', 'reactions', 'reports'];
+// Oturumlar (sessions) bilerek yedeklenmez: taşınınca herkes yeniden giriş yapar.
+const TABLOLAR = ['settings', 'accounts', 'visitors', 'graves', 'revivals', 'rewards', 'reactions', 'reports'];
 
 async function al(pool) {
   const c = await pool.connect();

@@ -44,6 +44,12 @@ async function kur(pool) {
   // Mum ödülü taş başına bir kez verilir. Eski diriltmeler ödülünü almış sayılır.
   await pool.query('CREATE TABLE IF NOT EXISTS rewards (visitor TEXT NOT NULL, grave_id TEXT NOT NULL, PRIMARY KEY (visitor, grave_id))');
   await pool.query('INSERT INTO rewards (visitor, grave_id) SELECT DISTINCT visitor, grave_id FROM revivals ON CONFLICT DO NOTHING');
+  // İsteğe bağlı üyelik. visitor: hesabın taşlarını, mumlarını ve planlarını bağlayan kimlik; tarayıcıya hiç gönderilmez.
+  await pool.query(`CREATE TABLE IF NOT EXISTS accounts (username TEXT PRIMARY KEY, pass_hash TEXT NOT NULL, visitor TEXT NOT NULL UNIQUE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now())`);
+  await pool.query(`CREATE TABLE IF NOT EXISTS sessions (token_hash TEXT PRIMARY KEY, username TEXT NOT NULL REFERENCES accounts(username) ON DELETE CASCADE,
+    expires_at TIMESTAMPTZ NOT NULL)`);
+  await pool.query('CREATE INDEX IF NOT EXISTS sessions_by_user ON sessions(username)');
   await pool.query('CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)');
 }
 

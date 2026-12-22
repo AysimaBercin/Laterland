@@ -203,6 +203,10 @@ textarea{resize:vertical;min-height:54px}.row2{display:grid;grid-template-column
 .land{position:absolute;left:0;top:78px;width:100%;height:150px;z-index:-3}.moon{position:absolute;right:21%;top:0;width:150px;height:150px;z-index:-4}
 .clear{position:absolute;left:50%;top:150px;bottom:-40px;width:min(980px,130%);transform:translateX(-50%);background:radial-gradient(closest-side,#2a544e,transparent);z-index:-3}
 #buyuk .field{padding-top:172px}#buyuk .clear{bottom:0}#buyuk .deco{top:152px}#buyuk .deco0{top:182px}
+/* isteğe bağlı üyelik */
+.hesap{display:grid;gap:4px}.hesap[hidden],.hesap [hidden]{display:none}.hesap label{font-size:14px;margin:10px 0 4px}.hesap .aktar{display:flex;gap:10px;align-items:flex-start;font-weight:600;line-height:1.4}.hesap .aktar input{width:18px;min-height:18px;height:18px;margin:1px 0 0;flex:none}
+.hesap .cta{width:100%;justify-content:center;margin:14px 0 4px}.hesap .bag{background:none;border:0;padding:8px 0;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-size:14px;justify-self:start}
+.hesap .err{color:#ffb3a7;font-size:14px;margin:8px 0 0}.hesap .err:empty{display:none}.hesap details{border-top:1px solid var(--line);padding:10px 0}.hesap summary{cursor:pointer;font-weight:700;font-size:14px}.hesap .note{margin:4px 0 0}
 /* iki mezarlık arası geçiş oku: fare kenara yaklaşınca belirir, dokunmatikte gökyüzünde durur */
 .pass{position:absolute;top:0;bottom:0;width:48px;pointer-events:none;z-index:3}.pass.r{right:4px}.pass.l{left:4px}
 .pass a{position:sticky;top:calc(50vh - 28px);display:flex;align-items:center;justify-content:center;width:44px;height:56px;margin:260px 2px 60px;border:1px solid #34435a;border-radius:8px;background:#111e35e6;color:#f9f5e8;text-decoration:none;opacity:0;transition:opacity .2s,transform .2s}
@@ -287,7 +291,7 @@ footer{padding:26px max(5vw,16px);font-size:12px;color:var(--mut);text-align:cen
 <a href="#disiplin" data-tab="disiplin" aria-label="Disiplin rehberi"><span class="longLabel">Disiplin&nbsp;</span>rehber<span class="longLabel">i</span></a>
 <a href="#ekip" data-tab="ekip" aria-label="Proje ve ekip"><span class="longLabel">Proje ve&nbsp;</span>ekip</a>
 </nav>
-<div class="rightNav"><button class="balance" aria-label="Mum haklarım" data-help title="Mum haklarım"><svg class="pix" viewBox="0 0 24 24" aria-hidden="true" shape-rendering="crispEdges"><path fill="#ff9742" d="M11 1h2v3h2v5H9V5h2z"/><path fill="#fff48c" d="M11 5h2v4h-2z"/><path fill="#de9051" d="M7 11h10v9h3v2H4v-2h3z"/><path fill="#ffe0a2" d="M7 11h8v9H7z"/><path fill="#fff5dc" d="M7 11h9v2h-3v3h-2v-3H7z"/></svg><b id="bal">–</b><span>mum</span></button>
+<div class="rightNav"><button type="button" class="hesapBtn" id="hesapBtn" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 3-7 8-7s8 2 8 7"/></svg><span id="hesapAd">Giriş</span></button><button class="balance" aria-label="Mum haklarım" data-help title="Mum haklarım"><svg class="pix" viewBox="0 0 24 24" aria-hidden="true" shape-rendering="crispEdges"><path fill="#ff9742" d="M11 1h2v3h2v5H9V5h2z"/><path fill="#fff48c" d="M11 5h2v4h-2z"/><path fill="#de9051" d="M7 11h10v9h3v2H4v-2h3z"/><path fill="#ffe0a2" d="M7 11h8v9H7z"/><path fill="#fff5dc" d="M7 11h9v2h-3v3h-2v-3H7z"/></svg><b id="bal">–</b><span>mum</span></button>
 </div>
 </div></header>
 <header class="hero tabp" data-panel="gom" id="anasayfa">
@@ -479,6 +483,23 @@ footer{padding:26px max(5vw,16px);font-size:12px;color:var(--mut);text-align:cen
 <div class="ask" id="ask" hidden><div class="askbox" role="alertdialog" aria-modal="true" aria-labelledby="askH" aria-describedby="askText"><h3 id="askH">İlk mumun</h3><p id="askText"></p><div class="askb"><button type="button" class="seemore" id="askNo">Vazgeç</button><button type="button" class="btn" id="askYes">Mumu yak</button></div></div></div>
 <div class="toast" id="toast" role="status"></div>
 
+<dialog id="hesapBox" aria-labelledby="hesapBaslik"><button class="closeDialog" type="button" aria-label="Kapat" data-close>×</button><h2 id="hesapBaslik">Giriş yap</h2>
+<form class="hesap" id="hesapForm" novalidate>
+  <p class="note">Hesap zorunlu değil, siteyi böyle de kullanabilirsin. Hesabın olursa taşlarına ve planlarına başka cihazdan da ulaşırsın.</p>
+  <label for="hAd">Kullanıcı adı</label><input id="hAd" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20">
+  <label for="hSifre">Şifre</label><input id="hSifre" name="password" type="password" autocomplete="current-password" maxlength="100">
+  <p class="note" id="hYeniNot" hidden>Gerçek adını yazma. Şifre en az 8 karakter olsun. E-posta istemediğimiz için unutulan şifre geri getirilemez, bir yere not et.</p>
+  <label class="aktar" id="hAktarSatir" hidden><input type="checkbox" id="hAktar"><span id="hAktarYazi"></span></label>
+  <p class="err" id="hHata" role="alert"></p>
+  <button class="cta" id="hGonder">Giriş yap</button>
+  <button type="button" class="bag" id="hGecis">Hesabın yok mu? Hesap oluştur</button>
+</form>
+<div class="hesap" id="hesabim" hidden>
+  <p class="note">Taşların, mumların ve planların bu hesaba bağlı. Başka cihazda aynı bilgilerle giriş yapabilirsin.</p>
+  <button type="button" class="cta" id="hCikis">Çıkış yap</button>
+  <details><summary>Şifreni değiştir</summary><form id="hSifreForm" novalidate><label for="hEski">Şimdiki şifren</label><input id="hEski" type="password" autocomplete="current-password" maxlength="100"><label for="hYeni">Yeni şifren</label><input id="hYeni" type="password" autocomplete="new-password" maxlength="100"><p class="err" role="alert"></p><button class="seemore">Şifreyi değiştir</button><p class="note">Diğer cihazlardaki oturumların kapanır.</p></form></details>
+  <details><summary>Hesabını sil</summary><form id="hSilForm" novalidate><p class="note">Hesabın, mumların ve diriltme planların kalıcı olarak silinir. Gömdüğün taşlar mezarlıkta sahipsiz kalır. Onları da kaldırmak istiyorsan önce "Gömdüklerim" bölümünden sil.</p><label for="hSilSifre">Şifren</label><input id="hSilSifre" type="password" autocomplete="current-password" maxlength="100"><p class="err" role="alert"></p><button class="seemore">Hesabımı kalıcı olarak sil</button></form></details>
+</div></dialog>
 <dialog id="clockBox" aria-labelledby="clockHeading"><button class="closeDialog" type="button" aria-label="Kapat" data-close>×</button><div class="focusPic"><svg viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true"><path fill="#b5dee2" d="M8 2h8v2h3v3h2v9h2v5h-5v-2h-3v3h-4v-3H8v2H2V9h2V6h1V4h3z"/><path fill="#fff8e6" d="M8 2h7v2h3v3h1v9h1v2h-3v-2h-3v3h-3v-2H7v2H3V9h2V6h1V4h2z"/><path fill="#101832" d="M7 8h2v4H7zm7 0h2v4h-2z"/><path fill="#ff9378" d="M5 12h3v1H5zm10 0h3v1h-3z"/><path fill="#e87839" d="M5 14h14v2H5zm13 1h5v2h-5z"/></svg></div><h2 id="clockHeading">Beş dakika odaklan</h2><p id="focusStep"></p><div id="digits" role="timer">05:00</div><progress id="elapsed" max="300" value="0"></progress><div class="clockActions"><button class="cta" id="runTimer">Başlat</button><button class="outline" id="resetTimer">Sıfırla</button></div><p id="focusNote" role="status"></p></dialog>
 <button type="button" id="resumeTimer" hidden></button>
 <script>
@@ -496,7 +517,7 @@ const LABEL = { candle: 'Mum yak', flower: 'Çiçek bırak', metoo: 'Ben de' };
 const FIELD = { candle: 'candles', flower: 'flowers', metoo: 'metoo' };
 
 let showAll = false, graves = [], sort = 'new', seen = new Set(), first = true;
-let mine = {};
+let mine = {}, HESAP = null;
 try { mine = JSON.parse(localStorage.getItem('mezarlik-tepki') || '{}'); } catch (e) {}
 const saveMine = () => { try { localStorage.setItem('mezarlik-tepki', JSON.stringify(mine)); } catch (e) {} };
 
@@ -971,7 +992,7 @@ async function loadAnalytics() {
 async function loadMine() {
   try {
     MINE = (await api('/api/mine')).graves || [];
-    $('mineSum').textContent = MINE.length ? 'Bu tarayıcıdan gömdüğün işler. Düzenleyebilir, silebilir ya da paylaşabilirsin.' : 'Henüz bir iş gömmedin. Gömdüğün işler burada listelenir.';
+    $('mineSum').textContent = MINE.length ? (HESAP ? 'Gömdüğün işler.' : 'Bu tarayıcıdan gömdüğün işler.') + ' Düzenleyebilir, silebilir ya da paylaşabilirsin.' : 'Henüz bir iş gömmedin. Gömdüğün işler burada listelenir.';
     $('mine').innerHTML = MINE.map(g => `<li><div class="ph"><div><b>${esc(g.title)}</b><span>${g.kind === 'failed' ? 'Denendi, olmadı' : 'Yarım kaldı'}, ${Number(g.candles) || 0} mum, ${Number(g.flowers) || 0} çiçek</span></div><div class="mbtns"><button type="button" class="shp" data-gedit="${esc(g.id)}">Düzenle</button><button type="button" class="shp" data-gdel="${esc(g.id)}">Sil</button><button type="button" class="shp" data-gshare="${esc(g.id)}">Paylaş</button></div></div></li>`).join('');
   } catch (e) {}
 }
@@ -1354,7 +1375,60 @@ $('igStory').addEventListener('click', async () => {
     const b = $('igSend'); if (b) b.addEventListener('click', () => navigator.share({ files: [file], title: 'Laterland' }).catch(() => {}));
   }, 'image/png');
 });
-api('/api/me').then(m => setBal(m.candles)).catch(() => {});
+// İsteğe bağlı üyelik. Oturum çerezini sayfa göremez, kimin girdiğini sunucu söyler.
+let yeniUye = false;
+function hesapYaz(ad) {
+  HESAP = ad || null; $('hesapAd').textContent = HESAP || 'Giriş';
+  $('hesapBtn').setAttribute('aria-label', HESAP ? 'Hesabım: ' + HESAP : 'Giriş yap ya da hesap oluştur');
+}
+function hesapGorunum() {
+  $('hesapForm').hidden = !!HESAP; $('hesabim').hidden = !HESAP;
+  $('hesapBaslik').textContent = HESAP || (yeniUye ? 'Hesap oluştur' : 'Giriş yap');
+  $('hGonder').textContent = yeniUye ? 'Hesap oluştur' : 'Giriş yap';
+  $('hGecis').textContent = yeniUye ? 'Hesabın var mı? Giriş yap' : 'Hesabın yok mu? Hesap oluştur';
+  $('hYeniNot').hidden = !yeniUye; $('hSifre').autocomplete = yeniUye ? 'new-password' : 'current-password';
+  $('hAktar').checked = yeniUye; $('hHata').textContent = ''; // girişte işaretsiz: ortak bilgisayarda başkasının taşları karışmasın
+}
+async function hesapAc() {
+  yeniUye = false; hesapGorunum(); $('hAktarSatir').hidden = true; $('hesapBox').showModal();
+  if (HESAP) return;
+  $('hAd').focus();
+  try {
+    const m = await api('/api/mine'), n = m.graves.length, p = m.revivals.length;
+    $('hAktarYazi').textContent = 'Bu tarayıcıdaki ' + [n && n + ' taşı', p && p + ' planı'].filter(Boolean).join(' ve ') + ' hesabıma ekle';
+    $('hAktarSatir').hidden = !(n || p);
+  } catch (e) {}
+}
+// Kimlik değişince sayfadaki her şey yeni kişiye göre yeniden yüklenir.
+function kisiDegisti(m) {
+  hesapYaz(m.hesap); setBal(m.candles); mine = {}; saveMine();
+  document.querySelectorAll('#hesapBox input[type=password]').forEach(i => i.value = '');
+  $('hesapBox').close(); refresh(); loadPlans();
+}
+const misafirOl = async () => kisiDegisti(await api('/api/me'));
+function hesapForm(form, hata, is) {
+  form.addEventListener('submit', async e => {
+    e.preventDefault(); const b = form.querySelector('button:not([type=button])'); if (b.disabled) return;
+    hata.textContent = ''; b.disabled = true;
+    try { await is(); } catch (err) { hata.textContent = err.message; } finally { b.disabled = false; }
+  });
+}
+$('hesapBtn').addEventListener('click', hesapAc);
+$('hGecis').addEventListener('click', () => { yeniUye = !yeniUye; hesapGorunum(); $('hAd').focus(); });
+hesapForm($('hesapForm'), $('hHata'), async () => {
+  const yeni = yeniUye, m = await api('/api/hesap/' + (yeni ? 'ac' : 'gir'), { ad: $('hAd').value, sifre: $('hSifre').value, aktar: !$('hAktarSatir').hidden && $('hAktar').checked });
+  kisiDegisti(m); toast(yeni ? 'Hesabın hazır, ' + m.hesap + '.' : 'Hoş geldin, ' + m.hesap + '.');
+});
+hesapForm($('hSifreForm'), $('hSifreForm').querySelector('.err'), async () => {
+  await api('/api/hesap/sifre', { sifre: $('hEski').value, yeni: $('hYeni').value });
+  $('hEski').value = $('hYeni').value = ''; $('hesapBox').close(); toast('Şifren değişti.');
+});
+hesapForm($('hSilForm'), $('hSilForm').querySelector('.err'), async () => {
+  await api('/api/hesap/sil', { sifre: $('hSilSifre').value }); await misafirOl(); toast('Hesabın silindi.');
+});
+$('hCikis').addEventListener('click', async () => { try { await api('/api/hesap/cik', {}); await misafirOl(); toast('Çıkış yaptın.'); } catch (e) { toast(e.message); } });
+hesapYaz(null);
+api('/api/me').then(m => { setBal(m.candles); hesapYaz(m.hesap); }).catch(() => {});
 if (currentPanel!=='planlar') loadPlans();
 const initialSection = location.hash;
 refresh().then(()=>{

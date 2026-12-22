@@ -137,3 +137,83 @@ test('Gizlilik metni güncel, hiçbir sayfa Google Fonts yüklemiyor', async () 
   assert.match(g, /github\.com\/AysimaBercin\/Laterland\/issues/);
   assert.doesNotMatch(g, /Google Fonts/);
 });
+
+// ---------- İsteğe bağlı üyelik ----------
+async function hesapIstegi(yol, govde, { durum = 200, kisi = 'misafir-kisi', ip = '198.51.100.40', cerez = '' } = {}) {
+  const r = await fetch(url + '/api/' + yol, { method: govde ? 'POST' : 'GET', body: govde && JSON.stringify(govde),
+    headers: { 'Content-Type': 'application/json', 'X-Visitor': kisi, 'CF-Connecting-IP': ip, Cookie: cerez } });
+  const veri = await r.json(), satir = r.headers.get('set-cookie') || '';
+  assert.equal(r.status, durum, JSON.stringify(veri));
+  return { veri, satir, cerez: satir.split(';')[0] };
+}
+test('Hesap açınca misafirin taşları, planları ve mumları hesaba geçer; başka cihazdan girince görünür', async () => {
+  const g = await api('graves', grave, 201, 'uye-telefon', '198.51.100.41');
+  await api('graves/' + g.id + '/revive', { step: 'Beş dakika', goal: 3 }, 201, 'uye-telefon', '198.51.100.41');
+  const h = await hesapIstegi('hesap/ac', { ad: 'Ayse_1', sifre: 'uzun bir şifre', aktar: true }, { durum: 201, kisi: 'uye-telefon' });
+  assert.deepEqual([h.veri.hesap, h.veri.candles], ['ayse_1', 4]);
+  assert.match(h.satir, /HttpOnly; SameSite=Lax; Max-Age=\d+; Secure/);
+  assert.ok(!JSON.stringify(h.veri).includes('hesap-'));
+  const bilgisayar = await hesapIstegi('hesap/gir', { ad: 'AYSE_1', sifre: 'uzun bir şifre' }, { kisi: 'uye-bilgisayar' });
+  const benim = (await hesapIstegi('mine', null, { kisi: 'uye-bilgisayar', cerez: bilgisayar.cerez })).veri;
+  assert.deepEqual([benim.graves.length, benim.revivals.length], [1, 1]);
+  // Misafir kimliği artık boş: taşı düzenleyemez, mumu yok.
+  assert.equal((await api('mine', null, 200, 'uye-telefon')).graves.length, 0);
+  assert.equal((await api('me', null, 200, 'uye-telefon')).candles, 0);
+  await api('graves/' + g.id + '/sil', {}, 404, 'uye-telefon', '198.51.100.41');
+  await hesapIstegi('graves/' + g.id + '/sil', {}, { cerez: bilgisayar.cerez });
+});
+test('Girişte misafir kayıtları yalnız istenirse taşınır ve ödül iki kez sayılmaz', async () => {
+  const g = await api('graves', grave, 201, 'aktar-baska', '198.51.100.42');
+  const uye = await hesapIstegi('hesap/ac', { ad: 'aktaran', sifre: 'dokuz sekiz yedi' }, { durum: 201, kisi: 'aktar-misafir' });
+  assert.equal(uye.veri.candles, 1);
+  await hesapIstegi('graves/' + g.id + '/revive', { step: 'Üye planı', goal: 3 }, { durum: 201, cerez: uye.cerez });
+  await api('graves/' + g.id + '/revive', { step: 'Misafir planı', goal: 3 }, 201, 'aktar-misafir', '198.51.100.42');
+  const bilgi = { ad: 'aktaran', sifre: 'dokuz sekiz yedi' };
+  assert.equal((await hesapIstegi('hesap/gir', bilgi, { kisi: 'aktar-misafir' })).veri.candles, 4);
+  assert.equal((await api('mine', null, 200, 'aktar-misafir')).revivals.length, 1);
+  const son = await hesapIstegi('hesap/gir', { ...bilgi, aktar: true }, { kisi: 'aktar-misafir' });
+  assert.equal(son.veri.candles, 4);
+  assert.equal((await hesapIstegi('mine', null, { cerez: son.cerez })).veri.revivals.length, 2);
+});
+test('Zayıf şifre, geçersiz ya da alınmış kullanıcı adı ve yanlış şifre reddedilir', async () => {
+  const s = 'gizli kelimem';
+  for (const [ad, sifre] of [['ab', s], ['ayşe', s], ['a b c', s], ['deneme1', 'kısa'], ['deneme1', '12345678'], ['deneme1', 'aaaaaaaaaa'], ['deneme12', 'Deneme12'], ['deneme1', 12345678], ['deneme1', 'x'.repeat(101)]])
+    await hesapIstegi('hesap/ac', { ad, sifre }, { durum: 400 });
+  await hesapIstegi('hesap/ac', { ad: 'deneme1', sifre: s }, { durum: 201 });
+  await hesapIstegi('hesap/ac', { ad: 'Deneme1', sifre: s }, { durum: 409 });
+  const yanlis = await hesapIstegi('hesap/gir', { ad: 'deneme1', sifre: 'başka şifre' }, { durum: 401 });
+  const yok = await hesapIstegi('hesap/gir', { ad: 'olmayan_kisi', sifre: 'başka şifre' }, { durum: 401 });
+  assert.equal(yanlis.veri.error, yok.veri.error); // hesabın var olup olmadığını söylemez
+});
+test('Şifre denemesi sınırlıdır; sınır başka ağdaki asıl sahibini kilitlemez', async () => {
+  const b = { ad: 'kilitli', sifre: 'doğru şifre bu' };
+  await hesapIstegi('hesap/ac', b, { durum: 201 });
+  for (let i = 0; i < 8; i++) await hesapIstegi('hesap/gir', { ...b, sifre: 'yanlış ' + i }, { durum: 401, ip: '198.51.100.50' });
+  await hesapIstegi('hesap/gir', b, { durum: 429, ip: '198.51.100.50' });
+  await hesapIstegi('hesap/gir', b, { ip: '198.51.100.51' });
+});
+test('Çıkış oturumu sunucuda kapatır; uydurma çerez ve hesap kimliği işe yaramaz', async () => {
+  const u = await hesapIstegi('hesap/ac', { ad: 'cikan', sifre: 'çıkacağım birazdan' }, { durum: 201, ip: '198.51.100.52' });
+  assert.equal((await hesapIstegi('me', null, { cerez: u.cerez })).veri.hesap, 'cikan');
+  await hesapIstegi('hesap/cik', {}, { cerez: u.cerez, ip: '198.51.100.52' });
+  assert.equal((await hesapIstegi('me', null, { cerez: u.cerez })).veri.hesap, null);
+  assert.equal((await hesapIstegi('me', null, { cerez: 'laterland_oturum=' + 'a'.repeat(64) })).veri.hesap, null);
+  await hesapIstegi('me', null, { durum: 400, kisi: 'hesap-00000000-0000-0000-0000-000000000000' });
+});
+test('Şifre değişince diğer cihazlar çıkar; hesap silinince taş kalır, planlar ve oturum gider', async () => {
+  const ip = '198.51.100.53', b = { ad: 'degisen', sifre: 'eski şifrem 1' };
+  const a = await hesapIstegi('hesap/ac', b, { durum: 201, ip }), c = await hesapIstegi('hesap/gir', b, { ip });
+  await hesapIstegi('hesap/sifre', { sifre: 'yanlış olan', yeni: 'yeni şifrem 2' }, { durum: 401, ip, cerez: a.cerez });
+  await hesapIstegi('hesap/sifre', { sifre: b.sifre, yeni: 'yeni şifrem 2' }, { ip, cerez: a.cerez });
+  assert.equal((await hesapIstegi('me', null, { cerez: a.cerez })).veri.hesap, 'degisen');
+  assert.equal((await hesapIstegi('me', null, { cerez: c.cerez })).veri.hesap, null);
+  await hesapIstegi('hesap/gir', b, { durum: 401, ip });
+  const g = (await hesapIstegi('graves', grave, { durum: 201, ip, cerez: a.cerez })).veri;
+  await hesapIstegi('graves/' + g.id + '/revive', { step: 'Beş dakika', goal: 3 }, { durum: 201, ip, cerez: a.cerez });
+  await hesapIstegi('hesap/sil', { sifre: b.sifre }, { durum: 401, ip, cerez: a.cerez });
+  await hesapIstegi('hesap/sil', { sifre: 'yeni şifrem 2' }, { ip, cerez: a.cerez });
+  assert.equal((await hesapIstegi('me', null, { cerez: a.cerez })).veri.hesap, null);
+  const kalan = (await api('graves')).find(x => x.id === g.id);
+  assert.equal(kalan.revived, 0);
+  await hesapIstegi('hesap/sifre', { sifre: 'x', yeni: 'başka bir şifre' }, { durum: 401, ip });
+});

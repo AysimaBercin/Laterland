@@ -15,43 +15,12 @@ const REACTIONS = { candle: 'candles', flower: 'flowers', metoo: 'metoo' };
 const CITIES = { 'İstanbul': [41.01, 28.98], 'Ankara': [39.93, 32.86], 'İzmir': [38.42, 27.14], 'Bursa': [40.19, 29.06], 'Antalya': [36.90, 30.70], 'Eskişehir': [39.78, 30.52], 'Konya': [37.87, 32.48], 'Adana': [37.00, 35.32], 'Gaziantep': [37.07, 37.38], 'Kayseri': [38.73, 35.48], 'Samsun': [41.29, 36.33], 'Trabzon': [41.00, 39.72], 'Diyarbakır': [37.91, 40.24], 'Erzurum': [39.90, 41.27], 'Denizli': [37.78, 29.09] };
 
 // ---------- Depolama: DATABASE_URL varsa PostgreSQL, yoksa bellek (yerel geliştirme) ----------
-let store;
+let store, salt = crypto.randomBytes(32).toString('hex');
 if (process.env.DATABASE_URL) {
-  const { Pool } = require('pg');
-  const url = process.env.DATABASE_URL;
-  const pool = new Pool({ connectionString: url, ssl: /render\.com|neon|supabase/.test(url) ? { rejectUnauthorized: false } : false });
+  const { baglan, kur, tuz } = require('./sema');
+  const pool = baglan(process.env.DATABASE_URL);
   store = {
-    async init() {
-      await pool.query(`CREATE TABLE IF NOT EXISTS graves (
-        id TEXT PRIMARY KEY, title TEXT NOT NULL, cat TEXT NOT NULL, cause TEXT NOT NULL,
-        epitaph TEXT NOT NULL, born DATE, died DATE, buried_by TEXT NOT NULL,
-        candles INT NOT NULL DEFAULT 0, flowers INT NOT NULL DEFAULT 0, metoo INT NOT NULL DEFAULT 0,
-        created_at TIMESTAMPTZ NOT NULL DEFAULT now())`);
-      await pool.query(`ALTER TABLE graves ADD COLUMN IF NOT EXISTS kind TEXT NOT NULL DEFAULT 'abandoned'`);
-      await pool.query(`ALTER TABLE graves ADD COLUMN IF NOT EXISTS lesson TEXT NOT NULL DEFAULT ''`);
-      // Eski sebep adlarını daha anlaşılır adlarla değiştir (kayıt silinmez, yalnız etiket güncellenir).
-      await pool.query(`UPDATE graves SET cause = 'Telefon ve diziler' WHERE cause = 'Dizi maratonu'`);
-      await pool.query(`UPDATE graves SET cause = 'Başka işe geçtim' WHERE cause = 'Yeni bir fikir'`);
-      await pool.query(`ALTER TABLE graves ADD COLUMN IF NOT EXISTS owner TEXT`);
-      await pool.query(`CREATE TABLE IF NOT EXISTS revivals (id TEXT PRIMARY KEY, grave_id TEXT NOT NULL, visitor TEXT NOT NULL,
-        step TEXT NOT NULL, done BOOLEAN NOT NULL DEFAULT false, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), done_at TIMESTAMPTZ)`);
-      await pool.query(`ALTER TABLE revivals ADD COLUMN IF NOT EXISTS days TEXT NOT NULL DEFAULT '[]'`);
-      await pool.query(`ALTER TABLE revivals ADD COLUMN IF NOT EXISTS bdays TEXT NOT NULL DEFAULT '[]'`);
-      await pool.query(`ALTER TABLE revivals ADD COLUMN IF NOT EXISTS plan_b TEXT NOT NULL DEFAULT ''`);
-      await pool.query(`ALTER TABLE revivals ADD COLUMN IF NOT EXISTS city TEXT NOT NULL DEFAULT ''`);
-      await pool.query(`ALTER TABLE revivals ADD COLUMN IF NOT EXISTS goal INT NOT NULL DEFAULT 7`);
-      await pool.query(`ALTER TABLE revivals ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'active'`);
-      await pool.query(`ALTER TABLE revivals ADD COLUMN IF NOT EXISTS woke_at TIMESTAMPTZ`);
-      await pool.query(`ALTER TABLE revivals ADD COLUMN IF NOT EXISTS broken_at TIMESTAMPTZ`);
-      await pool.query(`CREATE TABLE IF NOT EXISTS visitors (id TEXT PRIMARY KEY, candles INT NOT NULL DEFAULT 1,
-        created_at TIMESTAMPTZ NOT NULL DEFAULT now())`);
-      await pool.query('CREATE INDEX IF NOT EXISTS revivals_by_grave ON revivals(grave_id)');
-      await pool.query('CREATE INDEX IF NOT EXISTS revivals_by_visitor ON revivals(visitor, status, created_at DESC)');
-      await pool.query('CREATE INDEX IF NOT EXISTS graves_by_owner ON graves(owner, created_at DESC)');
-      await pool.query('ALTER TABLE graves ADD COLUMN IF NOT EXISTS hidden_at TIMESTAMPTZ');
-      await pool.query(`CREATE TABLE IF NOT EXISTS reports (grave_id TEXT NOT NULL, visitor TEXT NOT NULL, reason TEXT NOT NULL DEFAULT '',
-        created_at TIMESTAMPTZ NOT NULL DEFAULT now(), PRIMARY KEY (grave_id, visitor))`);
-    },
+    async init() { await kur(pool); salt = await tuz(pool); },
     async list(sort, cat) {
       const order = sort === 'mourned' ? '(candles + flowers + metoo) DESC, created_at DESC' : 'created_at DESC';
       const args = [];
@@ -78,27 +47,48 @@ if (process.env.DATABASE_URL) {
       return rows.map(fromRow);
     },
     async removeOwn(id, vid) {
-      const { rows } = await pool.query('SELECT id FROM graves WHERE id = $1 AND owner = $2', [id, vid]);
-      if (!rows[0]) return false;
-      await pool.query('DELETE FROM revivals WHERE grave_id = $1', [id]);
-      await pool.query('DELETE FROM reports WHERE grave_id = $1', [id]);
-      await pool.query('DELETE FROM graves WHERE id = $1 AND owner = $2', [id, vid]);
-      return true;
+      const c = await pool.connect();
+      try {
+        await c.query('BEGIN');
+        const { rows } = await c.query('SELECT title, cat FROM graves WHERE id = $1 AND owner = $2 FOR UPDATE', [id, vid]);
+        if (!rows[0]) { await c.query('ROLLBACK'); return false; }
+        // Taşı dirilten başka kişilerin planı kalır; yalnızca sahibinin kendi planı silinir.
+        await c.query('UPDATE revivals SET title = $3, cat = $4 WHERE grave_id = $1 AND visitor <> $2', [id, vid, rows[0].title, rows[0].cat]);
+        await c.query('DELETE FROM revivals WHERE grave_id = $1 AND visitor = $2', [id, vid]);
+        await c.query('DELETE FROM reports WHERE grave_id = $1', [id]);
+        await c.query('DELETE FROM reactions WHERE grave_id = $1', [id]);
+        await c.query('DELETE FROM graves WHERE id = $1', [id]);
+        await c.query('COMMIT');
+        return true;
+      } catch (e) { await c.query('ROLLBACK').catch(() => {}); throw e; }
+      finally { c.release(); }
     },
     async editOwn(id, vid, f) {
       const { rows } = await pool.query('UPDATE graves SET title = $3, epitaph = $4, lesson = $5 WHERE id = $1 AND owner = $2 RETURNING *', [id, vid, f.title, f.epitaph, f.lesson]);
       return rows[0] ? fromRow(rows[0]) : null;
     },
-    async report(id, vid, reason) {
+    async report(id, vid, reason, ipHash) {
       const g = await pool.query('SELECT id FROM graves WHERE id = $1', [id]); if (!g.rows[0]) return null;
-      await pool.query('INSERT INTO reports (grave_id, visitor, reason) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING', [id, vid, reason]);
-      const { rows } = await pool.query('SELECT count(*)::int AS n FROM reports WHERE grave_id = $1', [id]);
+      await pool.query('INSERT INTO reports (grave_id, visitor, reason, ip_hash) VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING', [id, vid, reason, ipHash]);
+      const { rows } = await pool.query('SELECT count(DISTINCT coalesce(ip_hash, visitor))::int AS n FROM reports WHERE grave_id = $1', [id]);
       if (rows[0].n >= REPORT_HIDE) await pool.query('UPDATE graves SET hidden_at = coalesce(hidden_at, now()) WHERE id = $1', [id]);
       return { n: rows[0].n, hidden: rows[0].n >= REPORT_HIDE };
     },
     async react(id, col) {
       const { rows } = await pool.query(`UPDATE graves SET ${col} = ${col} + 1 WHERE id = $1 RETURNING *`, [id]);
       return rows[0] ? fromRow(rows[0]) : null;
+    },
+    // Çiçek ve "ben de": kişi başına bir kez. Kayıt ile sayaç tek sorguda birlikte değişir.
+    async reactOnce(id, vid, kind) {
+      const col = REACTIONS[kind];
+      const { rows } = await pool.query(`WITH yeni AS (INSERT INTO reactions (grave_id, visitor, kind) SELECT id, $2, $3 FROM graves WHERE id = $1 ON CONFLICT DO NOTHING RETURNING grave_id)
+        UPDATE graves SET ${col} = ${col} + 1 WHERE id IN (SELECT grave_id FROM yeni) RETURNING *`, [id, vid, kind]);
+      if (rows[0]) return fromRow(rows[0]);
+      return (await pool.query('SELECT 1 FROM graves WHERE id = $1', [id])).rows[0] ? 'dup' : null;
+    },
+    async reward(vid, graveId, n) {
+      const { rows } = await pool.query('INSERT INTO rewards (visitor, grave_id) VALUES ($1,$2) ON CONFLICT DO NOTHING RETURNING 1', [vid, graveId]);
+      return rows[0] ? { ...await this.earn(vid, n), odul: n } : { ...await this.me(vid), odul: 0 };
     },
     async me(id) {
       await pool.query(`INSERT INTO visitors (id) VALUES ($1) ON CONFLICT DO NOTHING`, [id]);
@@ -124,11 +114,11 @@ if (process.env.DATABASE_URL) {
       return revRow(rows[0]);
     },
     async getRevival(id) {
-      const { rows } = await pool.query(`SELECT r.*, g.title, g.cat FROM revivals r JOIN graves g ON g.id = r.grave_id WHERE r.id = $1 AND r.status = 'active'`, [id]);
+      const { rows } = await pool.query(`SELECT r.*, coalesce(g.title, r.title) AS title, coalesce(g.cat, r.cat) AS cat FROM revivals r LEFT JOIN graves g ON g.id = r.grave_id WHERE r.id = $1 AND r.status = 'active'`, [id]);
       return rows[0] ? revRow(rows[0]) : null;
     },
     async myRevivals(vid) {
-      const { rows } = await pool.query(`SELECT r.*, g.title, g.cat FROM revivals r JOIN graves g ON g.id = r.grave_id WHERE r.visitor = $1 AND r.status = 'active' ORDER BY r.created_at DESC LIMIT 50`, [vid]);
+      const { rows } = await pool.query(`SELECT r.*, coalesce(g.title, r.title) AS title, coalesce(g.cat, r.cat) AS cat FROM revivals r LEFT JOIN graves g ON g.id = r.grave_id WHERE r.visitor = $1 AND r.status = 'active' ORDER BY r.created_at DESC LIMIT 50`, [vid]);
       return rows.map(revRow);
     },
     async doneRevival(id, vid) {
@@ -156,7 +146,7 @@ if (process.env.DATABASE_URL) {
       return { graves: g.rows.map(fromRow), revs: r.rows.map(x => ({ graveId: x.grave_id, done: x.done })) };
     },
     async stats() {
-      const { rows } = await pool.query(`SELECT count(*)::int AS graves, (SELECT count(DISTINCT grave_id)::int FROM revivals) AS revived, coalesce(sum(candles),0)::int AS candles,
+      const { rows } = await pool.query(`SELECT count(*)::int AS graves, (SELECT count(DISTINCT r.grave_id)::int FROM revivals r JOIN graves k ON k.id = r.grave_id) AS revived, coalesce(sum(candles),0)::int AS candles,
         coalesce(sum(flowers),0)::int AS flowers, coalesce(sum(metoo),0)::int AS metoo FROM graves`);
       const c = await pool.query(`SELECT cause, count(*)::int AS n FROM graves GROUP BY cause ORDER BY n DESC LIMIT 1`);
       const k = await pool.query(`SELECT cat, count(*)::int AS n FROM graves GROUP BY cat ORDER BY n DESC LIMIT 1`);
@@ -165,7 +155,7 @@ if (process.env.DATABASE_URL) {
     },
   };
 } else {
-  const mem = []; const vis = new Map(); const revs = [];
+  const mem = []; const vis = new Map(); const revs = []; const reacted = new Set(); const rewarded = new Set();
   store = {
     async init() {},
     async list(sort, cat) {
@@ -184,20 +174,22 @@ if (process.env.DATABASE_URL) {
     async earn(id, n) { await this.me(id); vis.set(id, vis.get(id) + n); return { candles: vis.get(id) }; },
     async spend(id) { await this.me(id); if (vis.get(id) < 1) return null; vis.set(id, vis.get(id) - 1); return { candles: vis.get(id) }; },
     async revive(graveId, vid, step, planB, city, goal) { if (!mem.find(x => x.id === graveId)) return null; if (revs.some(y => y.graveId === graveId && y.visitor === vid && y.status === 'active')) return 'dup'; const x = { id: crypto.randomUUID(), graveId, visitor: vid, step, planB, city, goal, status: 'active', done: false, createdAt: new Date().toISOString() }; revs.push(x); return revOut(x); },
-    async getRevival(id) { const x = revs.find(y => y.id === id && y.status === 'active'); if (!x) return null; const g = mem.find(y => y.id === x.graveId) || {}; return { ...revOut(x), title: g.title, cat: g.cat }; },
-    async myRevivals(vid) { return revs.filter(x => x.visitor === vid && x.status === 'active').reverse().map(x => { const g = mem.find(y => y.id === x.graveId) || {}; return { ...revOut(x), title: g.title, cat: g.cat }; }); },
+    async getRevival(id) { const x = revs.find(y => y.id === id && y.status === 'active'); if (!x) return null; const g = mem.find(y => y.id === x.graveId) || x; return { ...revOut(x), title: g.title, cat: g.cat }; },
+    async myRevivals(vid) { return revs.filter(x => x.visitor === vid && x.status === 'active').reverse().map(x => { const g = mem.find(y => y.id === x.graveId) || x; return { ...revOut(x), title: g.title, cat: g.cat }; }); },
     async doneRevival(id, vid) { const x = revs.find(y => y.id === id && y.visitor === vid); if (!x) return null; x.done = true; return revOut(x); },
     async toggleDay(id, vid, day, b, mark) { const x = revs.find(y => y.id === id && y.visitor === vid && y.status === 'active'); if (!x) return null; if (day < trDate(x.createdAt)) return 'early'; if (mark && (x.days || []).includes(day)) return revOut(x); Object.assign(x, flip(x.days || [], x.bdays || [], day, b)); x.done = x.days.length > 0; if (!x.brokenAt && isBroken(x.days, x.goal, x.createdAt)) x.brokenAt = new Date().toISOString(); return revOut(x); },
     async setRevival(id, vid, op, goal) { const x = revs.find(y => y.id === id && y.visitor === vid && y.status === 'active'); if (!x) return null; if (op === 'goal') x.goal = goal; if (op === 'wake') x.wokeAt = new Date().toISOString(); if (op === 'abandon') x.status = 'abandoned'; return revOut(x); },
     async allForAnalytics() { return { graves: mem, revs: revs.map(x => ({ graveId: x.graveId, done: x.done })) }; },
-    async removeOwn(id, vid) { const i = mem.findIndex(g => g.id === id && g.owner === vid); if (i < 0) return false; mem.splice(i, 1); for (let j = revs.length - 1; j >= 0; j--) if (revs[j].graveId === id) revs.splice(j, 1); return true; },
+    async removeOwn(id, vid) { const i = mem.findIndex(g => g.id === id && g.owner === vid); if (i < 0) return false; const [g] = mem.splice(i, 1); for (let j = revs.length - 1; j >= 0; j--) if (revs[j].graveId === id) { if (revs[j].visitor === vid) revs.splice(j, 1); else Object.assign(revs[j], { title: g.title, cat: g.cat }); } return true; },
     async editOwn(id, vid, f) { const g = mem.find(x => x.id === id && x.owner === vid); if (!g) return null; Object.assign(g, f); const { owner, ...out } = g; return out; },
-    async report(id, vid, reason) { const g = mem.find(x => x.id === id); if (!g) return null; g.reports = g.reports || new Set(); g.reports.add(vid); if (g.reports.size >= REPORT_HIDE) g.hidden = true; return { n: g.reports.size, hidden: !!g.hidden }; },
+    async report(id, vid, reason, ipHash) { const g = mem.find(x => x.id === id); if (!g) return null; g.reports = g.reports || new Map(); if (!g.reports.has(vid)) g.reports.set(vid, ipHash); const n = new Set(g.reports.values()).size; if (n >= REPORT_HIDE) g.hidden = true; return { n, hidden: !!g.hidden }; },
+    async reactOnce(id, vid, kind) { if (!mem.some(x => x.id === id)) return null; const k = [id, vid, kind].join(); if (reacted.has(k)) return 'dup'; reacted.add(k); return this.react(id, REACTIONS[kind]); },
+    async reward(vid, graveId, n) { const k = vid + ',' + graveId; if (rewarded.has(k)) return { ...await this.me(vid), odul: 0 }; rewarded.add(k); return { ...await this.earn(vid, n), odul: n }; },
     async react(id, col) { const g = mem.find(x => x.id === id); if (!g) return null; g[col]++; const { owner, ...out } = g; return out; },
     async stats() {
       const sum = k => mem.reduce((s, g) => s + g[k], 0);
       const top = k => { const m = Object.create(null); mem.forEach(g => m[g[k]] = (m[g[k]] || 0) + 1); const e = Object.entries(m).sort((a, b) => b[1] - a[1])[0]; return e ? { [k]: e[0], n: e[1] } : null; };
-      return { revived: new Set(revs.map(r=>r.graveId)).size, graves: mem.length, failed: mem.filter(g => g.kind === 'failed').length, lessons: mem.filter(g => g.lesson).length, candles: sum('candles'), flowers: sum('flowers'), metoo: sum('metoo'), topCause: top('cause'), topCat: top('cat') };
+      return { revived: new Set(revs.map(r => r.graveId).filter(id => mem.some(g => g.id === id))).size, graves: mem.length, failed: mem.filter(g => g.kind === 'failed').length, lessons: mem.filter(g => g.lesson).length, candles: sum('candles'), flowers: sum('flowers'), metoo: sum('metoo'), topCause: top('cause'), topCat: top('cat') };
     },
   };
 }
@@ -318,6 +310,23 @@ function limited(ip) {
   const now = Date.now(); const h = (hits.get(ip) || []).filter(t => now - t < 60000);
   h.push(now); hits.set(ip, h); return h.length > 30;
 }
+// Render'ın önündeki Cloudflare, CF-Connecting-IP'yi kendisi yazar. X-Forwarded-For'un başını ise istemci uydurabilir.
+function clientIp(req) {
+  const h = req.headers;
+  const ip = process.env.RENDER ? h['cf-connecting-ip'] || (h['x-forwarded-for'] || '').split(',')[0] : '';
+  return (ip || req.socket.remoteAddress || '').trim();
+}
+// IP saklanmaz: aynı bağlantıyı tanımaya yarayan tuzlu özet üretilir. IPv6'da ev ağı (/64) tek sayılır.
+function ipHash(ip) {
+  const v4 = ip.match(/(\d+\.){3}\d+$/);
+  let net = v4 ? v4[0] : ip;
+  if (!v4 && ip.includes(':')) {
+    const [a, b] = ip.split('::'), head = a ? a.split(':') : [], tail = b ? b.split(':') : [];
+    if (b !== undefined) while (head.length + tail.length < 8) head.push('0');
+    net = [...head, ...tail].slice(0, 4).map(x => parseInt(x, 16).toString(16)).join(':');
+  }
+  return crypto.createHmac('sha256', salt).update(net).digest('hex');
+}
 function send(res, code, body, type = 'application/json; charset=utf-8') {
   res.writeHead(code, { 'Content-Type': type, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
   res.end(typeof body === 'string' || Buffer.isBuffer(body) ? body : JSON.stringify(body));
@@ -396,7 +405,7 @@ const server = http.createServer(async (req, res) => {
   let url;
   try { url = new URL(req.url, 'http://x'); }
   catch { return send(res,400,{error:'Geçersiz adres.'}); }
-  const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+  const ip = clientIp(req);
   try {
     if (req.method === 'GET' && /^\/assets\/[a-zA-Z0-9-]+\.(webp|css|woff2|txt)$/.test(url.pathname)) {
       const file = path.join(assets,path.basename(url.pathname));
@@ -471,7 +480,7 @@ const server = http.createServer(async (req, res) => {
       const x = await store.revive(rv[1], vid, step, planB, city, goal);
       if (x === 'dup') return send(res, 409, { error: 'Bu işi zaten dirilttin. Diriltme planlarında devam edebilirsin.' });
       if (!x) return send(res, 404, { error: 'Mezar bulunamadı.' });
-      const me = await store.earn(vid, REVIVE_REWARD); // her yeni diriltme 3 mum hakkı kazandırır
+      const me = await store.reward(vid, rv[1], REVIVE_REWARD); // bir taşı ilk kez diriltmek 3 mum kazandırır
       return send(res, 201, { ...x, me });
     }
     const rday = url.pathname.match(/^\/api\/revivals\/([\w-]{1,64})\/day$/);
@@ -520,7 +529,7 @@ const server = http.createServer(async (req, res) => {
       if (own[2] === 'sil') return (await store.removeOwn(own[1], vid)) ? send(res, 200, { ok: true }) : send(res, 404, { error: 'Bu taşı yalnızca gömen kişi silebilir.' });
       const b = await readBody(req);
       if (own[2] === 'bildir') {
-        const reason = clean(b.reason, 60); const x = await store.report(own[1], vid, reason);
+        const reason = clean(b.reason, 60); const x = await store.report(own[1], vid, reason, ipHash(ip));
         return x ? send(res, 200, x) : send(res, 404, { error: 'Mezar bulunamadı.' });
       }
       const f = { title: clean(b.title, 60), epitaph: clean(b.epitaph, 120) || DEFAULT_EPITAPH, lesson: clean(b.lesson, 120) };
@@ -532,13 +541,14 @@ const server = http.createServer(async (req, res) => {
     const m = url.pathname.match(/^\/api\/graves\/([\w-]{1,64})\/(candle|flower|metoo)$/);
     if (req.method === 'POST' && m) {
       if (limited(ip)) return send(res, 429, { error: 'Bu kadar yas fazla. Bir dakika dinlen.' });
+      if (!vid) return send(res, 400, { error: 'Ziyaretçi kimliği eksik.' });
       let me = null;
       if (m[2] === 'candle') {
-        if (!vid) return send(res, 400, { error: 'Ziyaretçi kimliği eksik.' });
         me = await store.spend(vid);
-        if (!me) return send(res, 402, { error: 'Mum hakkın kalmadı. Bir işi dirilttiğinde 3 mum kazanırsın.', candles: 0 });
+        if (!me) return send(res, 402, { error: 'Mum hakkın kalmadı. Bir işi ilk kez dirilttiğinde 3 mum kazanırsın.', candles: 0 });
       }
-      const g = await store.react(m[1], REACTIONS[m[2]]);
+      const g = m[2] === 'candle' ? await store.react(m[1], 'candles') : await store.reactOnce(m[1], vid, m[2]);
+      if (g === 'dup') return send(res, 409, { error: m[2] === 'flower' ? 'Çiçeğin zaten orada.' : 'Zaten "ben de" dedin.' });
       if (!g && me) await store.earn(vid, 1); // mezar yoksa mumu iade et
       return g ? send(res, 200, { ...g, me }) : send(res, 404, { error: 'Mezar bulunamadı.' });
     }

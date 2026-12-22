@@ -80,6 +80,7 @@ input::placeholder,textarea::placeholder{color:#8fa2bc}
 #grid{gap:20px}
 .tileFoot{border-top:1px solid var(--line);padding:6px 14px;gap:4px}
 .tileFoot button{font-size:15px;background:none;border:none;gap:6px;padding:7px 9px;min-height:42px;border-radius:7px;font-weight:800}
+.tileFoot button svg{flex:none;width:21px;height:21px}
 .tileFoot button:hover,.tileFoot [aria-pressed=true]{background:#243450}
 .revLink{color:var(--moss);margin-left:auto}
 dialog{padding:29px;color:var(--ink);background:var(--card);border:1px solid #3d526f;border-radius:18px;width:min(94vw,545px);max-height:92dvh;overscroll-behavior:contain}
@@ -256,7 +257,7 @@ input,select,textarea{font-size:16px}.panel .row2 input,.panel .row2 select{padd
   #grid .gardenStone .base svg{height:23px}
   .gardenStone .tileFoot{gap:0;padding:0}
   .gardenStone .tileFoot button{font-size:12px;gap:2px;padding:5px 2px}
-  .gardenStone .tileFoot .pix{width:16px;height:16px}
+  .gardenStone .tileFoot svg{width:16px;height:16px}
 }
 @media(max-width:370px){.gardenStone .revLink svg{display:none}}
 @media(max-width:330px){#grid{grid-template-columns:1fr}#grid .gardenStone{max-width:235px}}
@@ -277,6 +278,6 @@ input,select,textarea{font-size:16px}.panel .row2 input,.panel .row2 select{padd
 .mast .sections a:focus-visible{outline-offset:2px;border-radius:4px}
 
 .rep{margin:8px 0 0;text-align:center}.rep button{background:none;border:0;color:var(--mut,#9aa3b8);font-size:12px;text-decoration:underline;cursor:pointer;min-height:32px}
-.mbtns{display:flex;gap:6px;flex-wrap:wrap}.gedit{display:grid;gap:8px;margin-top:10px}.gedit label{display:grid;gap:4px;font-size:13px}
+.mbtns{display:flex;gap:6px;flex-wrap:wrap}.stoneEdit{display:grid;gap:10px;margin-top:10px;max-width:560px}.stoneEdit label{display:grid;gap:4px;margin:0;font-size:13px}
 .devmini{padding:8px 4vw 0}.devmini details{max-width:640px;margin:0 auto;font-size:13px;background:none;box-shadow:none;padding:0;text-align:center}.devmini summary{font-weight:600;color:var(--mut,#9aa3b8);min-height:32px}
 .devmini details{border:0!important;padding:0!important}.devmini summary{justify-content:center;gap:6px;font-size:13px}.devmini summary:after{margin-left:0}.mbox .acts{gap:8px}

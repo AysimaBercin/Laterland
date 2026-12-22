@@ -271,7 +271,7 @@ footer{padding:26px max(5vw,16px);font-size:12px;color:var(--mut);text-align:cen
 <div class="explain"><svg class="pix" viewBox="0 0 24 24" aria-hidden="true" shape-rendering="crispEdges"><path fill="#7a7aaf" d="M4 18V7h2V4h3V2h6v2h3v3h2v11h2v4H2v-4z"/><path fill="#c1b5f7" d="M5 17V7h2V5h2V3h6v2h2v2h1v10zM2 18h18v2H2z"/><path fill="#5f5a91" d="M10 7h3v2h2v2h-2v4h-3v-4H8V9h2z"/></svg><div><b>Bir işi göm</b><p>Yarım kalan işi ve seni durduran nedeni yaz. İstersen başkasına yol gösterecek bir ders bırak. Mezar taşın herkese açık.</p></div>
 <svg class="pix" viewBox="0 0 24 24" aria-hidden="true" shape-rendering="crispEdges"><path fill="#33ac88" d="M11 12h2v10h-2zM2 8h7v2h2v5H6v-2H4v-2H2zM13 6h3V4h6v6h-2v2h-7z"/><path fill="#7aefac" d="M1 7h7v2h2v3H6v-2H3V9H1zM12 7h2V5h3V3h6v3h-4v2h-3v2h-4z"/></svg><div><b>Yeniden başla</b><p>Herhangi bir taşı aç. Küçük bir adım ve haftalık hedef seç. Planlarım’da beş dakika odaklan, çalıştığın günleri işaretle.</p></div>
 <svg class="pix" viewBox="0 0 24 24" aria-hidden="true" shape-rendering="crispEdges"><path fill="#85cbfc" d="M2 4h9v2h2V4h9v15h-8v2h-4v-2H2z"/><path fill="#d0ecff" d="M3 3h6v2h2v12H9v-1H3zm10 2h2V3h6v13h-6v1h-2z"/></svg><div><b>Mezar taşını kır</b><p>Her hafta en fazla hedefin kadar gün sayılır. Haftalık hedefinin üç katına ulaşınca taş kırılır. Bir hafta kaçırırsan önceki emeğin kaybolmaz.</p></div>
-<svg class="pix" viewBox="0 0 24 24" aria-hidden="true" shape-rendering="crispEdges"><path fill="#ff9742" d="M11 1h2v3h2v5H9V5h2z"/><path fill="#fff48c" d="M11 5h2v4h-2z"/><path fill="#de9051" d="M7 11h10v9h3v2H4v-2h3z"/><path fill="#ffe0a2" d="M7 11h8v9H7z"/><path fill="#fff5dc" d="M7 11h9v2h-3v3h-2v-3H7z"/></svg><div><b>Biraz ışık bırak</b><p>İlk mumun hediye. Her diriltmede üç mum kazanırsın. Bir mezara mum yakmak bir hak harcar, çiçek bırakmak ücretsiz.</p></div></div>
+<svg class="pix" viewBox="0 0 24 24" aria-hidden="true" shape-rendering="crispEdges"><path fill="#ff9742" d="M11 1h2v3h2v5H9V5h2z"/><path fill="#fff48c" d="M11 5h2v4h-2z"/><path fill="#de9051" d="M7 11h10v9h3v2H4v-2h3z"/><path fill="#ffe0a2" d="M7 11h8v9H7z"/><path fill="#fff5dc" d="M7 11h9v2h-3v3h-2v-3H7z"/></svg><div><b>Biraz ışık bırak</b><p>İlk mumun hediye. Bir işi ilk kez dirilttiğinde üç mum kazanırsın. Bir mezara mum yakmak bir hak harcar, çiçek bırakmak ücretsiz.</p></div></div>
 <button class="cta" data-bury>Bir işi göm</button></dialog>
 <main class="band tabp" data-panel="gom">
   <div class="wrap">
@@ -409,7 +409,7 @@ footer{padding:26px max(5vw,16px);font-size:12px;color:var(--mut);text-align:cen
 </section>
 
 <section class="board tabp" data-panel="gom" id="buyuk" aria-labelledby="hBoard">
-  <div class="head"><div><h2 id="hBoard">Büyük mezarlık</h2><p>Gömülen her iş burada yerini alır. Bir taşa dokun, ayrıntısını gör, mum yak ya da çiçek bırak.</p><p class="rules">Mum hakkı: başta 1, her diriltmede +3. Çiçek bırakmak ücretsiz.</p></div></div>
+  <div class="head"><div><h2 id="hBoard">Büyük mezarlık</h2><p>Gömülen her iş burada yerini alır. Bir taşa dokun, ayrıntısını gör, mum yak ya da çiçek bırak.</p><p class="rules">Mum hakkı: başta 1, bir işi ilk diriltmende +3. Çiçek bırakmak ücretsiz.</p></div></div>
   <div class="field">
     <svg class="hill" viewBox="0 0 1200 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60Q300 0 600 40T1200 30V80H0Z" fill="var(--g1)"/></svg>
     <div class="deco0" id="deco0" aria-hidden="true"></div><div class="deco" id="deco" aria-hidden="true"></div>
@@ -594,11 +594,11 @@ function showDetail() {
   $('dBtn').disabled = false;
 }
 function pick(id) { sel = id; showDetail(); renderYard(); openModal(id); }
-const NOMORE = 'Mum hakkın kalmadı. Bir işi dirilttiğinde 3 mum kazanırsın.';
+const NOMORE = 'Mum hakkın kalmadı. Bir işi ilk kez dirilttiğinde 3 mum kazanırsın.';
 let firstAsked = false; try { firstAsked = !!localStorage.getItem('mezarlik-ilk-mum'); } catch (e) {}
 function askFirst(g) {
   return new Promise(ok => {
-    const box = $('ask'); $('askText').textContent = '“' + g.title + '” mezarına mum yakmak istiyor musun? Başta yalnız 1 mum hakkın var. Bir işi dirilttiğinde 3 mum daha kazanırsın.';
+    const box = $('ask'); $('askText').textContent = '“' + g.title + '” mezarına mum yakmak istiyor musun? Başta yalnız 1 mum hakkın var. Bir işi ilk kez dirilttiğinde 3 mum daha kazanırsın.';
     box.hidden = false; $('askYes').focus();
     const done = v => { box.hidden = true; $('askYes').onclick = $('askNo').onclick = null; ok(v); };
     $('askYes').onclick = () => done(true); $('askNo').onclick = () => done(false);
@@ -614,7 +614,7 @@ async function lightCandle(id) {
     if (g.me) setBal(g.me.candles);
     all = all.map(x => x.id === id ? g : x); graves = graves.map(x => x.id === id ? g : x);
     justLit = id; renderYard(); showDetail(); render(); updateOpenReaction(g,'candle'); loadStats();
-    toast($('bal').textContent === '0' ? 'Mumun yandı. Mum hakkın bitti; bir işi dirilttiğinde 3 mum kazanırsın.' : 'Mumun yandı. Kalan mum hakkın: ' + $('bal').textContent);
+    toast($('bal').textContent === '0' ? 'Mumun yandı. Mum hakkın bitti; bir işi ilk kez dirilttiğinde 3 mum kazanırsın.' : 'Mumun yandı. Kalan mum hakkın: ' + $('bal').textContent);
   } catch (e) { if (/kalmadı/.test(e.message)) setBal(0); toast(e.message); }
 }
 $('yard').addEventListener('click', e => { const l = e.target.closest('[data-light]'); if (l) { e.stopPropagation(); lightCandle(l.dataset.light); return; } const b = e.target.closest('.g'); if (b) pick(b.dataset.id); });
@@ -965,11 +965,11 @@ $('mine').addEventListener('click', async e => {
   const ed = e.target.closest('[data-gedit]');
   if (ed) {
     const g = MINE.find(x => x.id === ed.dataset.gedit); if (!g) return;
-    const li = ed.closest('li'); if (li.querySelector('.gedit')) return;
-    li.insertAdjacentHTML('beforeend', `<form class="gedit"><label>Ne gömüldü<input name="title" maxlength="60" value="${esc(g.title)}"></label><label>Mezar taşı yazısı<textarea name="epitaph" maxlength="120">${esc(g.epitaph)}</textarea></label><label>Çıkarılan ders<textarea name="lesson" maxlength="120">${esc(g.lesson || '')}</textarea></label><div class="mbtns"><button type="button" class="shp" data-cancel>Vazgeç</button><button class="shp" type="submit">Kaydet</button></div></form>`);
+    const li = ed.closest('li'); if (li.querySelector('.stoneEdit')) return;
+    li.insertAdjacentHTML('beforeend', `<form class="stoneEdit"><label>Ne gömüldü<input name="title" maxlength="60" value="${esc(g.title)}"></label><label>Mezar taşı yazısı<textarea name="epitaph" maxlength="120">${esc(g.epitaph)}</textarea></label><label>Çıkarılan ders<textarea name="lesson" maxlength="120">${esc(g.lesson || '')}</textarea></label><div class="mbtns"><button type="button" class="shp" data-cancel>Vazgeç</button><button class="shp" type="submit">Kaydet</button></div></form>`);
     return;
   }
-  if (e.target.closest('[data-cancel]')) e.target.closest('.gedit').remove();
+  if (e.target.closest('[data-cancel]')) e.target.closest('.stoneEdit').remove();
 });
 $('mine').addEventListener('submit', async e => {
   e.preventDefault(); const f = e.target, id = f.closest('li').querySelector('[data-gedit]').dataset.gedit;
@@ -1039,7 +1039,7 @@ function openModal(id) {
     if (!gb) { $('rvErr').textContent = 'Haftada kaç gün yapabileceğini seç.'; $('rvGoals').querySelector('button').focus(); return; }
     const city = $('rvCity') ? $('rvCity').value : '';
     if (city) try { localStorage.setItem('mezarlik-sehir', city); } catch (e) {}
-    try { const rv = await api('/api/graves/' + encodeURIComponent(id) + '/revive', { step: $('rvStep').value, planB: $('rvB') ? $('rvB').value : '', city, goal: Number(gb.dataset.goal) }); if (rv.me) setBal(rv.me.candles); toast('Yeniden başladın ve 3 mum hakkı kazandın. Planından takvimine hatırlatma da ekleyebilirsin.'); closeModal(); refresh(); showTab('planlar'); }
+    try { const rv = await api('/api/graves/' + encodeURIComponent(id) + '/revive', { step: $('rvStep').value, planB: $('rvB') ? $('rvB').value : '', city, goal: Number(gb.dataset.goal) }); if (rv.me) setBal(rv.me.candles); toast((rv.me && rv.me.odul ? 'Yeniden başladın ve 3 mum hakkı kazandın.' : 'Yeniden başladın. Bu taşın mum ödülünü daha önce almıştın.') + ' Planından takvimine hatırlatma da ekleyebilirsin.'); closeModal(); refresh(); showTab('planlar'); }
     catch (e) { toast(e.message); }
   }); $('modal').hidden = false; document.body.style.overflow = 'hidden'; $('mClose').focus();
 }

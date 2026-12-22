@@ -98,3 +98,41 @@ test('Fare mezarlığın kenarına yaklaşınca geçiş oku çıkar, geçişten 
   assert.equal(await s.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
   await s.close();
 });
+test('Misafir hesap açar, taşı hesaba geçer; çıkınca görünmez, başka cihazdan girince geri gelir', { skip }, async () => {
+  const cihaz = async width => {
+    const c = await tarayici.newContext({ viewport: { width, height: 844 } }), s = await c.newPage();
+    s.hatalar = []; s.on('pageerror', e => s.hatalar.push(e.message));
+    await s.goto(url); return s;
+  };
+  const gir = async (s, yeni) => {
+    await s.click('#hesapBtn'); if (yeni) await s.click('#hGecis');
+    await s.fill('#hAd', 'arayuz_kisi'); await s.fill('#hSifre', 'arayüz şifresi');
+  };
+  const pc = await cihaz(1366);
+  await pc.click('.heroActions [data-bury]'); await pc.fill('#fTitle', 'Hesaplı taş'); await pc.click('#fBtn');
+  await pc.locator('#grid', { hasText: 'Hesaplı taş' }).waitFor();
+  await gir(pc, true);
+  await pc.locator('#hAktarYazi', { hasText: '1 taşı' }).waitFor();
+  assert.equal(await pc.isChecked('#hAktar'), true);
+  await pc.click('#hGonder');
+  await pc.locator('#hesapAd', { hasText: 'arayuz_kisi' }).waitFor();
+  await pc.reload();
+  await pc.locator('#hesapAd', { hasText: 'arayuz_kisi' }).waitFor();
+  await pc.click('#hesapBtn'); await pc.click('#hCikis');
+  await pc.locator('#hesapAd', { hasText: 'Giriş' }).waitFor();
+  await pc.click('.sections [data-tab=planlar]');
+  await pc.locator('#mineSum', { hasText: 'Henüz' }).waitFor();
+  const tel = await cihaz(390);
+  await gir(tel, false); await tel.fill('#hSifre', 'yanlış şifre'); await tel.click('#hGonder');
+  await tel.locator('#hHata', { hasText: 'yanlış' }).waitFor();
+  await tel.fill('#hSifre', 'arayüz şifresi'); await tel.click('#hGonder');
+  await tel.locator('#hesapBox').waitFor({ state: 'hidden' });
+  await tel.click('.sections [data-tab=planlar]');
+  await tel.locator('#mine', { hasText: 'Hesaplı taş' }).waitFor();
+  for (const w of [320, 360, 390]) {
+    await tel.setViewportSize({ width: w, height: 844 });
+    assert.equal(await tel.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, w + ' px taşma');
+  }
+  assert.deepEqual([...pc.hatalar, ...tel.hatalar], []);
+  await pc.context().close(); await tel.context().close();
+});

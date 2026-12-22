@@ -58,7 +58,7 @@ button:disabled{opacity:.6}
 .score span{font-size:14px;color:#bdcadd}
 main .wrap{display:block}
 .band{padding:44px max(6vw,20px)}
-#taslar,#buyuk,#hayaletler,#ekip{scroll-margin-top:92px}
+#taslar,#buyuk,#hayaletler,#ekip,#planlar,#analiz,#disiplin{scroll-margin-top:92px}
 h2,h3:not(.stone h3),.panel h2,#hGraves{font-family:Space,sans-serif;letter-spacing:-.6px}
 .sectionTitle{justify-content:space-between;gap:8px;margin:0 0 23px}
 #hGraves,.sec{font-size:clamp(27px,2.7vw,38px);letter-spacing:-1.4px}
@@ -267,7 +267,7 @@ input,select,textarea{font-size:16px}.panel .row2 input,.panel .row2 select{padd
   .rightNav{grid-column:2;grid-row:1}
   .mast .sections{grid-column:1/-1;grid-row:2;justify-content:space-between;align-items:stretch;gap:0;border-top:1px solid #ffffff14;overflow:visible}
   .mast .sections a{justify-content:center;font-size:clamp(13px,2vw,15px);min-height:44px}
-  #taslar,#buyuk,#hayaletler,#ekip{scroll-margin-top:120px}
+  #taslar,#buyuk,#hayaletler,#ekip,#planlar,#analiz,#disiplin{scroll-margin-top:120px}
 }
 @media(max-width:620px){
   .mast .sections .longLabel{display:none}
@@ -281,3 +281,6 @@ input,select,textarea{font-size:16px}.panel .row2 input,.panel .row2 select{padd
 .mbtns{display:flex;gap:6px;flex-wrap:wrap}.stoneEdit{display:grid;gap:10px;margin-top:10px;max-width:560px}.stoneEdit label{display:grid;gap:4px;margin:0;font-size:13px}
 .devmini{padding:8px 4vw 0}.devmini details{max-width:640px;margin:0 auto;font-size:13px;background:none;box-shadow:none;padding:0;text-align:center}.devmini summary{font-weight:600;color:var(--mut,#9aa3b8);min-height:32px}
 .devmini details{border:0!important;padding:0!important}.devmini summary{justify-content:center;gap:6px;font-size:13px}.devmini summary:after{margin-left:0}.mbox .acts{gap:8px}
+.rightNav .hesapBtn{width:auto;padding:0 12px;font-size:14px}.hesapBtn svg{width:18px;height:18px;flex:none}.hesapBtn span{max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:620px){.rightNav .hesapBtn{padding:0 8px}.hesapBtn span{max-width:64px;font-size:13px}}
+@media(max-width:380px){.hesapBtn span{display:none}}

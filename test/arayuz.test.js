@@ -38,7 +38,9 @@ test('Taş düzenleme formu telefonda alt alta dizilir ve kaydeder', { skip }, a
   await sayfa.locator('#mine b', { hasText: 'Gitarla üç şarkı' }).waitFor();
 });
 const gun = n => new Date(Date.now() - n * 864e5).toISOString();
-const plan = (id, title, kirildi) => ({ id, graveId: 'tas-' + id, title, cat: 'Hobi', step: 'Her akşam 10 dakika', planB: '', city: '', goal: 1, status: 'active', wokeAt: null, brokenAt: kirildi ? gun(0) : null, done: true, days: [gun(0).slice(0, 10)], bdays: [], createdAt: gun(20) });
+// Site Türkiye gününü kullanır; UTC günü gece 00.00-03.00 arasında bir gün geride kalır.
+const bugun = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Istanbul' });
+const plan = (id, title, kirildi) => ({ id, graveId: 'tas-' + id, title, cat: 'Hobi', step: 'Her akşam 10 dakika', planB: '', city: '', goal: 1, status: 'active', wokeAt: null, brokenAt: kirildi ? gun(0) : null, done: true, days: [bugun()], bdays: [], createdAt: gun(20) });
 async function planlarla(planlar) {
   const s = await tarayici.newPage({ viewport: { width: 390, height: 844 } });
   await s.route('**/api/revivals', r => r.fulfill({ json: planlar }));
@@ -67,7 +69,7 @@ test('Taşı kırılan işin gün kutuları kalkar, hayaleti buluşma yerine ge�
 test('Son gün işaretlenince kırılma sahnesi açılır, kapanınca buluşma yerine inilir', { skip }, async () => {
   const p = plan('c', 'Koşu', false); p.days = [];
   const s = await planlarla([p]);
-  await s.route('**/api/revivals/c/day', r => { p.days = [gun(0).slice(0, 10)]; p.brokenAt = gun(0); return r.fulfill({ json: p }); });
+  await s.route('**/api/revivals/c/day', r => { p.days = [bugun()]; p.brokenAt = gun(0); return r.fulfill({ json: p }); });
   await s.locator('.day.today').click();
   await s.locator('.bs').waitFor();
   await s.locator('[data-ghost=c]').waitFor({ state: 'attached' });

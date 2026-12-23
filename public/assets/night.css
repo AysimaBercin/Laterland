@@ -29,7 +29,8 @@ button:disabled{opacity:.6}
 .balance b{font-weight:900}
 .balance .pix{width:18px}
 #sound{gap:0;color:#c7d2e3}#sound span{margin-left:-6px;font-size:16px}#sound[aria-pressed=true] span{font-size:11px}#sound[aria-pressed=true]{color:var(--flame)}
-.mast .sections{gap:clamp(14px,1.9vw,30px)}
+.mast .sections{gap:clamp(12px,1.5vw,24px);overflow:visible}
+.mast .sections a{padding:0 12px}.mast .sections a[aria-current]:after{left:12px;right:12px}
 .hero{position:relative;isolation:isolate;background:#020c20;overflow:hidden;padding:0 max(6vw,20px);display:grid;align-items:center;min-height:clamp(455px,38.5vw,670px)}
 .sky,.sparkles{position:absolute;inset:0;pointer-events:none;z-index:-1}
 .sky{background:url(night.webp) center center/cover no-repeat}
@@ -261,8 +262,8 @@ input,select,textarea{font-size:16px}.panel .row2 input,.panel .row2 select{padd
   .mast .mastInner{display:grid;grid-template-columns:1fr auto;grid-template-rows:58px 44px;gap:0;height:auto}
   .wordmark{justify-self:start}
   .rightNav{grid-column:2;grid-row:1}
-  .mast .sections{grid-column:1/-1;grid-row:2;justify-content:space-between;align-items:stretch;gap:0;border-top:1px solid #ffffff14;overflow:visible}
-  .mast .sections a{justify-content:center;font-size:clamp(13px,2vw,15px);min-height:44px}
+  .mast .sections{grid-column:1/-1;grid-row:2;justify-content:space-between;align-items:stretch;gap:0;border-top:1px solid #ffffff14}
+  .mast .sections a{justify-content:center;font-size:clamp(13px,2vw,15px);min-height:44px;padding:0 8px}.mast .sections a:first-child{margin-left:-8px}.mast .sections a:last-child{margin-right:-8px}.mast .sections a[aria-current]:after{left:8px;right:8px}
   #taslar,#buyuk,#hayaletler,#planlar,#analiz,#disiplin{scroll-margin-top:120px}
 }
 @media(max-width:620px){
@@ -271,7 +272,7 @@ input,select,textarea{font-size:16px}.panel .row2 input,.panel .row2 select{padd
 }
 
 .mast .sections a:focus:not(:focus-visible){outline:none}
-.mast .sections a:focus-visible{outline-offset:2px;border-radius:4px}
+.mast .sections a:focus-visible{outline:1px solid #8a9ab5;outline-offset:-1px;border-radius:6px}
 
 .rep{margin:8px 0 0;text-align:center}.rep button{background:none;border:0;color:var(--mut,#9aa3b8);font-size:12px;text-decoration:underline;cursor:pointer;min-height:32px}
 .mbtns{display:flex;gap:6px;flex-wrap:wrap}.stoneEdit{display:grid;gap:10px;margin-top:10px;max-width:560px}.stoneEdit label{display:grid;gap:4px;margin:0;font-size:13px}

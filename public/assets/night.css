@@ -29,7 +29,7 @@ button:disabled{opacity:.6}
 .balance b{font-weight:900}
 .balance .pix{width:18px}
 #sound{gap:0;color:#c7d2e3}#sound span{margin-left:-6px;font-size:16px}#sound[aria-pressed=true] span{font-size:11px}#sound[aria-pressed=true]{color:var(--flame)}
-.mast .sections{gap:clamp(28px,2.8vw,48px);overflow:visible}
+.mast .sections{gap:clamp(48px,calc(8vw - 47px),68px);overflow:visible}
 .mast .sections a{padding:0 12px}.mast .sections a[aria-current]:after{left:12px;right:12px}
 .hero{position:relative;isolation:isolate;background:#020c20;overflow:hidden;padding:0 max(6vw,20px);display:grid;align-items:center;min-height:clamp(455px,38.5vw,670px)}
 .sky,.sparkles{position:absolute;inset:0;pointer-events:none;z-index:-1}

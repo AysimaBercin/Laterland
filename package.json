@@ -1,9 +1,9 @@
 {
-  "name": "erteleme-mezarligi",
+  "name": "laterland",
   "version": "1.0.0",
-  "description": "Yarım bıraktığın projeleri onurla gömdüğün dijital mezarlık",
+  "description": "Yarım kalan işleri sebebi ve dersiyle gömüp küçük bir planla dirilten web uygulaması",
   "main": "server.js",
-  "scripts": { "start": "node server.js", "test": "node --test test/api.test.js test/arayuz.test.js test/yedek.test.js" },
-  "engines": { "node": ">=18" },
+  "scripts": { "start": "node server.js", "test": "node --test test/api.test.js test/arayuz.test.js test/yedek.test.js test/teslim.test.js" },
+  "engines": { "node": ">=20.6" },
   "dependencies": { "pg": "^8.13.1" }
 }

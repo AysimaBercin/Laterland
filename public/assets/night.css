@@ -13,7 +13,7 @@ button:disabled{opacity:.6}
 .pix,.lineIcon{display:inline-block;flex:none;width:21px;height:21px;vertical-align:middle}
 .mast{background:#050d1e;border-bottom:1px solid #1b2a43;position:sticky;top:0;z-index:8;padding:0 max(6vw,20px)}
 .mastInner,.wordmark,.rightNav,.rightNav button,.heroActions,.outline,.sectionTitle,.yardLink,.tileFoot,.tileFoot button,.period,.focusStart{display:flex;align-items:center}
-.mastInner{height:72px;justify-content:space-between;gap:20px}
+.mastInner{height:88px;justify-content:space-between;gap:20px}
 .wordmark,.sections a,.yardLink,.outline{text-decoration:none}
 .wordmark{color:var(--ink);font:700 20px/1.1 Space,sans-serif;letter-spacing:-.8px;gap:11px;white-space:nowrap}
 .wordmark svg{width:39px;height:39px;flex:none;transition:transform .3s}
@@ -22,14 +22,15 @@ button:disabled{opacity:.6}
 .sections a{letter-spacing:0;font-size:15px;padding:0;color:#c0ccde;border:0;min-height:44px}
 .sections a:hover,.sections a[aria-current]{color:var(--flame)}
 .sections a[aria-current]:after{content:"";position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--flame);box-shadow:0 1px 10px #ffaf4644}
-.rightNav{gap:12px}
+.rightNav{gap:16px}
 .rightNav button,.outline,.seemore{font-weight:800;border:1px solid #35425d;border-radius:10px;background:#0e182c;color:var(--ink);justify-content:center;gap:5px;min-height:40px}
 .rightNav button{padding:0;width:42px}
 .rightNav .balance{width:auto;padding:0 13px 0 9px;background:#281f22;color:#ffd08e;border-color:#5a402f;font-size:14px}
 .balance b{font-weight:900}
 .balance .pix{width:18px}
 #sound{gap:0;color:#c7d2e3}#sound span{margin-left:-6px;font-size:16px}#sound[aria-pressed=true] span{font-size:11px}#sound[aria-pressed=true]{color:var(--flame)}
-.mast .sections{gap:clamp(14px,1.9vw,30px)}
+.mast .sections{gap:clamp(48px,calc(8vw - 47px),68px);overflow:visible}
+.mast .sections a{padding:0 12px}.mast .sections a[aria-current]:after{left:12px;right:12px}
 .hero{position:relative;isolation:isolate;background:#020c20;overflow:hidden;padding:0 max(6vw,20px);display:grid;align-items:center;min-height:clamp(455px,38.5vw,670px)}
 .sky,.sparkles{position:absolute;inset:0;pointer-events:none;z-index:-1}
 .sky{background:url(night.webp) center center/cover no-repeat}
@@ -58,7 +59,7 @@ button:disabled{opacity:.6}
 .score span{font-size:14px;color:#bdcadd}
 main .wrap{display:block}
 .band{padding:44px max(6vw,20px)}
-#taslar,#buyuk,#hayaletler,#planlar,#analiz,#disiplin{scroll-margin-top:92px}
+#taslar,#buyuk,#hayaletler,#planlar,#analiz,#disiplin{scroll-margin-top:108px}
 h2,h3:not(.stone h3),.panel h2,#hGraves{font-family:Space,sans-serif;letter-spacing:-.6px}
 .sectionTitle{justify-content:space-between;gap:8px;margin:0 0 23px}
 #hGraves,.sec{font-size:clamp(27px,2.7vw,38px);letter-spacing:-1.4px}
@@ -258,12 +259,12 @@ input,select,textarea{font-size:16px}.panel .row2 input,.panel .row2 select{padd
 @media(max-width:370px){.gardenStone .revLink svg{display:none}}
 @media(max-width:330px){#grid{grid-template-columns:1fr}#grid .gardenStone{max-width:235px}}
 @media(max-width:1190px){
-  .mast .mastInner{display:grid;grid-template-columns:1fr auto;grid-template-rows:58px 44px;gap:0;height:auto}
+  .mast .mastInner{display:grid;grid-template-columns:1fr auto;grid-template-rows:64px 50px;gap:0;height:auto}
   .wordmark{justify-self:start}
   .rightNav{grid-column:2;grid-row:1}
-  .mast .sections{grid-column:1/-1;grid-row:2;justify-content:space-between;align-items:stretch;gap:0;border-top:1px solid #ffffff14;overflow:visible}
-  .mast .sections a{justify-content:center;font-size:clamp(13px,2vw,15px);min-height:44px}
-  #taslar,#buyuk,#hayaletler,#planlar,#analiz,#disiplin{scroll-margin-top:120px}
+  .mast .sections{grid-column:1/-1;grid-row:2;justify-content:space-between;align-items:stretch;gap:0;border-top:1px solid #ffffff14}
+  .mast .sections a{justify-content:center;font-size:clamp(13px,2vw,15px);min-height:44px;padding:0 8px}.mast .sections a:first-child{margin-left:-8px}.mast .sections a:last-child{margin-right:-8px}.mast .sections a[aria-current]:after{left:8px;right:8px}
+  #taslar,#buyuk,#hayaletler,#planlar,#analiz,#disiplin{scroll-margin-top:132px}
 }
 @media(max-width:620px){
   .mast .sections .longLabel{display:none}
@@ -271,7 +272,7 @@ input,select,textarea{font-size:16px}.panel .row2 input,.panel .row2 select{padd
 }
 
 .mast .sections a:focus:not(:focus-visible){outline:none}
-.mast .sections a:focus-visible{outline-offset:2px;border-radius:4px}
+.mast .sections a:focus-visible{outline:1px solid #8a9ab5;outline-offset:-1px;border-radius:6px}
 
 .rep{margin:8px 0 0;text-align:center}.rep button{background:none;border:0;color:var(--mut,#9aa3b8);font-size:12px;text-decoration:underline;cursor:pointer;min-height:32px}
 .mbtns{display:flex;gap:6px;flex-wrap:wrap}.stoneEdit{display:grid;gap:10px;margin-top:10px;max-width:560px}.stoneEdit label{display:grid;gap:4px;margin:0;font-size:13px}

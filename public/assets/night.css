@@ -58,7 +58,7 @@ button:disabled{opacity:.6}
 .score span{font-size:14px;color:#bdcadd}
 main .wrap{display:block}
 .band{padding:44px max(6vw,20px)}
-#taslar,#buyuk,#hayaletler,#ekip,#planlar,#analiz,#disiplin{scroll-margin-top:92px}
+#taslar,#buyuk,#hayaletler,#planlar,#analiz,#disiplin{scroll-margin-top:92px}
 h2,h3:not(.stone h3),.panel h2,#hGraves{font-family:Space,sans-serif;letter-spacing:-.6px}
 .sectionTitle{justify-content:space-between;gap:8px;margin:0 0 23px}
 #hGraves,.sec{font-size:clamp(27px,2.7vw,38px);letter-spacing:-1.4px}
@@ -106,9 +106,9 @@ body:has(dialog[open]){overflow:hidden}
 .mbox .cta{margin-top:10px}.mbox .acts{gap:12px}.mbox .base{width:100%;margin-inline:auto}
 .toast{z-index:35;width:max-content;max-width:min(92vw,540px);font-size:14px;border-radius:12px;font-weight:800}
 .plans{gap:16px}
-.plans li,.apan,.person,.device details,.dis .tech article{border:1px solid var(--line);box-shadow:none;padding:22px;overflow-wrap:anywhere}
+.plans li,.apan,.device details,.dis .tech article{border:1px solid var(--line);box-shadow:none;padding:22px;overflow-wrap:anywhere}
 .plans .ph>div>b{font:700 22px Space,sans-serif}
-.plans li span,.wk small,.pact button,.device p,.person small,.apan p{font-size:14px}
+.plans li span,.wk small,.pact button,.device p,.apan p{font-size:14px}
 .day.on,.day.on small,.day.pre.on,.day.bd,.day.bd small{color:#072524}
 .noPlans{align-items:flex-start}
 .focusStart,#resumeTimer{background:#193f3c;border:1px solid #2d6556;border-radius:9px;padding:10px 14px;font-weight:800;color:#97f1cb;align-self:start}
@@ -138,9 +138,6 @@ body:has(dialog[open]){overflow:hidden}
 .quote{margin:20px 0;padding:12px 18px;border-left:3px solid var(--flame);background:var(--card)}
 .quote blockquote{margin:0 0 4px;font-size:18px}
 .quote figcaption{color:var(--mut);font-size:14px}
-.team .wrap{display:grid;grid-template-columns:1fr auto;gap:10px 50px;align-items:center}
-.team h2,.team .note{margin:0}
-.team .people{grid-column:2;grid-row:1/4}
 .device{padding-top:0}.device summary:after{content:"+";margin-left:auto}.device details[open] summary:after{content:"−"}
 footer{background:#060d1d;line-height:1.8}
 @media(max-width:1050px){
@@ -163,8 +160,8 @@ footer{background:#060d1d;line-height:1.8}
 .score div{display:flex;flex-direction:column;gap:2px}.score .pix{width:25px;height:25px}.score div+div:before{height:46px;top:14px}.score b{font-size:20px}.score span{font-size:11px;text-align:center}
 .band{padding-block:29px}.sectionTitle{margin-bottom:16px}.yardLink{font-size:13px;gap:5px}.yardLink .lineIcon:first-child{display:none}
 #grid{gap:14px}.seg{width:100%}.seg button{flex:1;padding:0 5px}.tools{gap:10px;margin-bottom:6px}.tools select,.searchBox{flex:1 1 42%;font-size:14px}.searchBox input,.tools select{font-size:14px}
-.team .wrap,.agrid{grid-template-columns:1fr}.team .people{grid-column:auto;grid-row:auto}.team .person{width:100%}
-.plans li,.apan,.person,.device details,.dis .tech article{padding:16px}
+.agrid{grid-template-columns:1fr}
+.plans li,.apan,.device details,.dis .tech article{padding:16px}
 .day{min-height:45px}.days{grid-template-columns:repeat(7,minmax(0,1fr))}
 .shwrap{grid-template-columns:1fr}.pact{gap:12px}
 dialog{padding:22px 17px}.row2{grid-template-columns:1fr 1fr}
@@ -198,8 +195,7 @@ input,select,textarea{font-size:16px}.panel .row2 input,.panel .row2 select{padd
 .mast{background:#070d1cfa}
 .numbers{background:linear-gradient(100deg,#0e1429,#111a2d,#111525);border-color:#53453599}
 .score b{font:700 32px/1 Cormorant,Georgia,serif}
-#hGraves,.sec,.team h2,.dis h2,.board h2,.panel h2,dialog h2{font-family:Cormorant,Georgia,serif;font-weight:700;font-size:clamp(33px,3.45vw,48px);letter-spacing:-1.1px}
-.team .people .person{min-width:min(100%,240px)}
+#hGraves,.sec,.dis h2,.board h2,.panel h2,dialog h2{font-family:Cormorant,Georgia,serif;font-weight:700;font-size:clamp(33px,3.45vw,48px);letter-spacing:-1.1px}
 @media(max-width:1050px){.wordmark{font-size:22px}.hero h1{font-size:86px}.ornament{margin:17px 0 10px}.hero .intro{padding-block:32px 36px}}
 @media(max-width:900px){.hero h1{font-size:76px}.hero .intro{padding-block:26px 32px}.tools{display:grid;grid-template-columns:1fr 1fr}.tools select,.searchBox{width:100%}.seg button{padding:0 10px;flex:1;white-space:nowrap}}
 @media(max-width:720px){
@@ -267,7 +263,7 @@ input,select,textarea{font-size:16px}.panel .row2 input,.panel .row2 select{padd
   .rightNav{grid-column:2;grid-row:1}
   .mast .sections{grid-column:1/-1;grid-row:2;justify-content:space-between;align-items:stretch;gap:0;border-top:1px solid #ffffff14;overflow:visible}
   .mast .sections a{justify-content:center;font-size:clamp(13px,2vw,15px);min-height:44px}
-  #taslar,#buyuk,#hayaletler,#ekip,#planlar,#analiz,#disiplin{scroll-margin-top:120px}
+  #taslar,#buyuk,#hayaletler,#planlar,#analiz,#disiplin{scroll-margin-top:120px}
 }
 @media(max-width:620px){
   .mast .sections .longLabel{display:none}

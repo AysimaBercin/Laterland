@@ -4,7 +4,7 @@
 
 Laterland, yarım bıraktığın ya da deneyip sonuç alamadığın işleri "gömdüğün" bir web uygulaması. Mezar taşına seni durduran sebebi ve çıkardığın dersi yazarsın. Başkaları mum yakar, çiçek bırakır ya da "Ben de" der. Hazır olduğunda işi 5 dakikalık bir ilk adım ve haftalık bir hedefle diriltirsin. Analiz sekmesi herkesin kayıtlarından en sık bırakma sebeplerini hesaplar.
 
-- **Canlı adres:** https://erteleme-mezarligi.onrender.com (projenin ilk adı Erteleme Mezarlığı'ydı, adres o günden kaldı)
+- **Canlı adres:** https://laterland.onrender.com (ilk adres https://erteleme-mezarligi.onrender.com da aynı veritabanıyla çalışır)
 - **Kaynak kod:** https://github.com/AysimaBercin/Laterland
 
 Ücretsiz sunucu kullanılmadığında uyur. İlk açılış bir dakikaya yakın sürebilir.

@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: erteleme-mezarligi
+    name: laterland
     runtime: node
     plan: free
     autoDeploy: true

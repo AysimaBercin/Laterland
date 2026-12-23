@@ -141,6 +141,7 @@ body:has(dialog[open]){overflow:hidden}
 .quote figcaption{color:var(--mut);font-size:14px}
 .device{padding-top:0}.device summary:after{content:"+";margin-left:auto}.device details[open] summary:after{content:"−"}
 footer{background:#060d1d;line-height:1.8}
+footer .tanitim{max-width:62ch;margin:0 auto 12px;text-wrap:balance}
 @media(max-width:1050px){
 .sections{gap:16px}.sections a{font-size:14px}.mast,.band,.hero,.numbers{padding-inline:4vw}.wordmark{font-size:18px}.mastInner{gap:12px}.rightNav{gap:7px}.hero h1{width:310px}.hero{min-height:410px}.sky{background-position:54% center}
 }

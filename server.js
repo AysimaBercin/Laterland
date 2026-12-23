@@ -644,9 +644,9 @@ const server = http.createServer(async (req, res) => {
       const time = /^([01]\d|2[0-3]):[0-5]\d$/.test(url.searchParams.get('saat') || '') ? url.searchParams.get('saat') : '20:00';
       const p = await store.getRevival(rcal[1]);
       if (!p) return send(res, 404, { error: 'Plan bulunamadı.' });
-      const host = String(req.headers['x-forwarded-host'] || req.headers.host || 'erteleme-mezarligi.onrender.com').split(',')[0].trim();
+      const host = String(req.headers['x-forwarded-host'] || req.headers.host || 'laterland.onrender.com').split(',')[0].trim();
       const proto = String(req.headers['x-forwarded-proto'] || (/^(localhost|127\.)/.test(host) ? 'http' : 'https')).split(',')[0].trim();
-      const site = (/^[\w.-]+(:\d+)?$/.test(host) ? proto + '://' + host : 'https://erteleme-mezarligi.onrender.com') + '/';
+      const site = (/^[\w.-]+(:\d+)?$/.test(host) ? proto + '://' + host : 'https://laterland.onrender.com') + '/';
       if (rcal[2] === 'google') { res.writeHead(302, { Location: googleLink(p, time, site), 'Cache-Control': 'no-store' }); return res.end(); }
       res.writeHead(200, { 'Content-Type': 'text/calendar; charset=utf-8', 'Content-Disposition': 'attachment; filename="dirilt-hatirlatma.ics"', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
       return res.end(reminderIcs(p, time, site));

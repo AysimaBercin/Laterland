@@ -185,7 +185,7 @@ textarea{resize:vertical;min-height:54px}.row2{display:grid;grid-template-column
 @media(max-width:760px){.shwrap{grid-template-columns:minmax(0,1fr)}}
 .empty{padding:40px;text-align:center;color:var(--mut);border:2px dashed var(--line);border-radius:24px}
 .note{font-size:12px;color:var(--mut)}
-/* sıralama ve ekip */
+/* sıralama */
 .board{padding:0}.board .head{padding:clamp(20px,3vw,40px) max(5vw,16px) 0;background:var(--sky1);display:flex;flex-wrap:wrap;gap:10px 28px;align-items:end;justify-content:space-between}
 .board h2{font-size:clamp(28px,4vw,40px)}.board .head p{margin:4px 0 0;color:var(--mut)}
 .board .head p.rules{font-size:12px;color:var(--mut);margin-top:4px}
@@ -261,11 +261,6 @@ button.gh{cursor:pointer}button.gh:hover,button.gh:focus-visible{outline:2px sol
 .detail h3{font-size:17px;margin:0 0 4px}.detail p{margin:2px 0 0;color:var(--mut);font-size:13px}.detail p b{color:var(--ink);font-weight:700}.detail .grow{flex:1 1 260px}.dside{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--mut)}
 .btn{min-height:34px;padding:0 16px;border:0;border-radius:8px;background:#ffb59a;color:#3b2f4a;font-weight:800;cursor:pointer;box-shadow:0 4px 0 #e9967a}
 .btn:disabled{opacity:.5;cursor:not-allowed}
-.team h2{font-size:clamp(28px,4vw,40px);margin-bottom:14px}
-.team .people{display:flex;flex-wrap:wrap;gap:16px}
-.person{background:var(--card);border-radius:12px;padding:18px 22px;min-width:240px;box-shadow:0 3px 0 var(--line)}
-.person b{font:800 16px 'Space',sans-serif;display:block}.person span{color:var(--mut);display:block}.person small{display:block;margin-top:4px;font-size:12px;color:var(--mut)}
-.team h2{font-size:clamp(22px,3vw,30px)}.team .note{max-width:44em;margin:0 0 14px}
 footer{padding:26px max(5vw,16px);font-size:12px;color:var(--mut);text-align:center}
 .modal{position:fixed;inset:0;z-index:20;background:rgba(12,9,24,.8);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:grid;place-items:center;padding:16px;overflow-y:auto}.modal[hidden]{display:none}
 .mbox{position:relative;width:min(380px,100%);animation:pop .4s cubic-bezier(.3,1.6,.5,1)}
@@ -289,7 +284,6 @@ footer{padding:26px max(5vw,16px);font-size:12px;color:var(--mut);text-align:cen
 <a href="#planlar" data-tab="planlar" aria-label="Diriltme planlarım">Diriltme<span class="longLabel">&nbsp;planlarım</span></a>
 <a href="#analiz" data-tab="analiz">Analiz</a>
 <a href="#disiplin" data-tab="disiplin" aria-label="Disiplin rehberi"><span class="longLabel">Disiplin&nbsp;</span>rehber<span class="longLabel">i</span></a>
-<a href="#ekip" data-tab="ekip" aria-label="Proje ve ekip"><span class="longLabel">Proje ve&nbsp;</span>ekip</a>
 </nav>
 <div class="rightNav"><button type="button" class="hesapBtn" id="hesapBtn" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 3-7 8-7s8 2 8 7"/></svg><span id="hesapAd">Giriş</span></button><button class="balance" aria-label="Mum haklarım" data-help title="Mum haklarım"><svg class="pix" viewBox="0 0 24 24" aria-hidden="true" shape-rendering="crispEdges"><path fill="#ff9742" d="M11 1h2v3h2v5H9V5h2z"/><path fill="#fff48c" d="M11 5h2v4h-2z"/><path fill="#de9051" d="M7 11h10v9h3v2H4v-2h3z"/><path fill="#ffe0a2" d="M7 11h8v9H7z"/><path fill="#fff5dc" d="M7 11h9v2h-3v3h-2v-3H7z"/></svg><b id="bal">–</b><span>mum</span></button>
 </div>
@@ -472,12 +466,7 @@ footer{padding:26px max(5vw,16px);font-size:12px;color:var(--mut);text-align:cen
   </div>
 </section>
 
-<section class="band team tabp" data-panel="ekip" id="ekip" aria-labelledby="hTeam" hidden><div class="wrap">
-  <h2 id="hTeam">Proje ve ekip</h2>
-  <p class="note">Laterland, Yapay Zekâ Destekli Kodlama dersi için geliştirilmiş dinamik bir web uygulamasıdır. Yarım kalan bir işin nedenini kaydetmeyi, bu deneyimden ders çıkarmayı ve küçük bir adımla yeniden başlamayı kolaylaştırır. Topluluk analizi, kişisel hedef takibi ve takvim hatırlatmalarını bir araya getirir.</p>
-  <div class="people"><div class="person"><b>Aysima Berçin</b><span>Büyük Veri Analistliği</span><small>Fikir, tasarım, geliştirme ve test</small></div></div>
-</div></section>
-<footer>Laterland · YZ destekli kodlama dersi projesi · <a href="/gizlilik">Gizlilik ve aydınlatma metni</a></footer>
+<footer>Laterland · YZ destekli kodlama dersi projesi · <a href="/gizlilik">Gizlilik ve aydınlatma metni</a><br>Hazırlayan: Aysima Berçin, Büyük Veri Analistliği</footer>
 <div class="modal" id="modal" hidden><div class="mbox" role="dialog" aria-modal="true" aria-label="Mezar taşı ayrıntısı"><button type="button" class="mclose" id="mClose" aria-label="Kapat">×</button><div id="mBody"></div></div></div>
 <div class="ask" id="ask" hidden><div class="askbox" role="alertdialog" aria-modal="true" aria-labelledby="askH" aria-describedby="askText"><h3 id="askH">İlk mumun</h3><p id="askText"></p><div class="askb"><button type="button" class="seemore" id="askNo">Vazgeç</button><button type="button" class="btn" id="askYes">Mumu yak</button></div></div></div>
 <div class="toast" id="toast" role="status"></div>
@@ -1225,7 +1214,7 @@ api('/api/meta').then(m => {
   CITIES = m.cities || [];
 }).catch(() => {});
 $('fCat').addEventListener('change', () => { const o = $('fCat').value === 'Diğer'; $('fCatOther').hidden = !o; if (o) $('fCatOther').focus(); });
-const TAB_OF = { anasayfa:'gom', gom:'gom', taslar:'gom', buyuk:'gom', planlar:'planlar', hayaletler:'planlar', analiz:'analiz', disiplin:'disiplin', ekip:'ekip' };
+const TAB_OF = { anasayfa:'gom', gom:'gom', taslar:'gom', buyuk:'gom', planlar:'planlar', hayaletler:'planlar', analiz:'analiz', disiplin:'disiplin' };
 const links = [...document.querySelectorAll('.sections [data-tab]')];
 const mast = document.querySelector('.mast');
 let currentPanel = 'gom', currentLink = '', scrollFrame = 0;

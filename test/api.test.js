@@ -131,7 +131,7 @@ test('Diriltip bırakmak mum kazandırmaz, 3 mum taş kırılınca bir kez veril
   assert.deepEqual([ikinci.son.me.candles, ikinci.son.me.odul], [4, 0]);
 });
 test('Çiçek ve "ben de" bir kişiden bir kez sayılır, aynı anda gelen isteklerde bile', async () => {
-  const ip = '198.51.100.14', g = await api('graves', { ...grave, title: 'Çiçekli taş' }, 201, 'cicekci-1', ip);
+  const ip = '198.51.100.14', g = await api('graves', { ...grave, title: 'Çiçekli taş' }, 201, 'cicekli-sahip', ip);
   for (const k of ['flower', 'metoo']) {
     const gonder = v => fetch(url + '/api/graves/' + g.id + '/' + k, { method: 'POST', body: '{}', headers: { 'X-Visitor': v, 'CF-Connecting-IP': ip } }).then(r => r.status);
     const kodlar = await Promise.all(Array.from({ length: 5 }, () => gonder('cicekci-1')));
@@ -284,4 +284,10 @@ test('Elle yazılan sebep listedekiyle aynıysa ayrı satır olmaz; 20\'den fazl
   assert.equal((await api('graves', { ...grave, cat: 'Diğer', catOther: 'iş' }, 201, v, '198.51.100.82')).cat, 'İş');
   for (let i = 0; i < 21; i++) await api('graves', { ...grave, title: 'Taş ' + i }, 201, v, '198.51.100.82');
   assert.equal((await api('mine', null, 200, v)).graves.length, 23);
+});
+test('Kişi kendi taşına "Ben de" diyemez, başkası diyebilir', async () => {
+  const g = await api('graves', { ...grave, title: 'Kendi taşım' }, 201, 'bende-sahip', '198.51.100.83');
+  await api('graves/' + g.id + '/metoo', {}, 403, 'bende-sahip', '198.51.100.83');
+  assert.equal((await api('graves/' + g.id + '/flower', {}, 200, 'bende-sahip', '198.51.100.83')).metoo, 0);
+  assert.equal((await api('graves/' + g.id + '/metoo', {}, 200, 'bende-baska', '198.51.100.84')).metoo, 1);
 });

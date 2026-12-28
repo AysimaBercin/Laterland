@@ -69,6 +69,7 @@ if (process.env.DATABASE_URL) {
       const { rows } = await pool.query(`SELECT * FROM graves WHERE owner = $1 ORDER BY created_at DESC LIMIT 200`, [vid]);
       return rows.map(fromRow);
     },
+    async sahibiMi(id, vid) { return !!(await pool.query('SELECT 1 FROM graves WHERE id = $1 AND owner = $2', [id, vid])).rows[0]; },
     async removeOwn(id, vid) {
       const c = await pool.connect();
       try {
@@ -268,6 +269,7 @@ if (process.env.DATABASE_URL) {
     async toggleDay(id, vid, day, b, mark) { const x = revs.find(y => y.id === id && y.visitor === vid && y.status === 'active'); if (!x) return null; if (day < trDate(x.createdAt)) return 'early'; if (mark && (x.days || []).includes(day)) return revOut(x); Object.assign(x, flip(x.days || [], x.bdays || [], day, b)); x.done = x.days.length > 0; if (!x.brokenAt && isBroken(x.days, x.goal, x.createdAt)) x.brokenAt = new Date().toISOString(); return revOut(x); },
     async setRevival(id, vid, op, goal) { const x = revs.find(y => y.id === id && y.visitor === vid && y.status === 'active'); if (!x) return null; if (op === 'goal') { x.goal = goal; if (!x.brokenAt && isBroken(x.days || [], goal, x.createdAt)) x.brokenAt = new Date().toISOString(); } if (op === 'wake') x.wokeAt = new Date().toISOString(); if (op === 'abandon') x.status = 'abandoned'; return revOut(x); },
     async allForAnalytics() { return { graves: gorunen(), revs: aktif().map(x => ({ graveId: x.graveId, done: x.done })) }; },
+    async sahibiMi(id, vid) { return mem.some(g => g.id === id && g.owner === vid); },
     async removeOwn(id, vid) { const i = mem.findIndex(g => g.id === id && g.owner === vid); if (i < 0) return false; const [g] = mem.splice(i, 1); for (let j = revs.length - 1; j >= 0; j--) if (revs[j].graveId === id) { if (revs[j].visitor === vid) revs.splice(j, 1); else Object.assign(revs[j], { title: g.title, cat: g.cat }); } return true; },
     async editOwn(id, vid, f) { const g = mem.find(x => x.id === id && x.owner === vid); if (!g) return null; Object.assign(g, f); const { owner, ...out } = g; return out; },
     async report(id, vid, reason, ipHash) { const g = mem.find(x => x.id === id); if (!g) return null; g.reports = g.reports || new Map(); if (!g.reports.has(vid)) g.reports.set(vid, ipHash); const n = new Set(g.reports.values()).size; if (n >= REPORT_HIDE) g.hidden = true; return { n, hidden: !!g.hidden }; },
@@ -685,6 +687,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'POST' && m) {
       if (limited(ip)) return send(res, 429, { error: 'Bu kadar yas fazla. Bir dakika dinlen.' });
       if (!vid) return send(res, 400, { error: 'Ziyaretçi kimliği eksik.' });
+      if (m[2] === 'metoo' && await store.sahibiMi(m[1], vid)) return send(res, 403, { error: 'Bu senin taşın. "Ben de" başkaları için.' });
       let me = null;
       if (m[2] === 'candle') {
         me = await store.spend(vid);

@@ -540,7 +540,7 @@ function stone(g) {
   const isNew = !first && !seen.has(g.id);
   const acts = Object.keys(FIELD).map(k => {
     const on = mine[g.id + k];
-    return `<button type="button" class="${k === 'flower' ? 'fl' : ''}" data-id="${esc(g.id)}" data-k="${k}" aria-pressed="${on ? 'true' : 'false'}" aria-label="${LABEL[k]}: ${Number(g[FIELD[k]]) || 0}">${ICON[k]}<span class="al">${LABEL[k]}</span><b>${Number(g[FIELD[k]]) || 0}</b></button>`;
+    return `<button type="button" class="${k === 'flower' ? 'fl' : ''}" data-id="${esc(g.id)}" data-k="${k}" aria-pressed="${on ? 'true' : 'false'}"${kendiBende(g.id, k) ? ' aria-disabled="true"' : ''} aria-label="${LABEL[k]}: ${Number(g[FIELD[k]]) || 0}">${ICON[k]}<span class="al">${LABEL[k]}</span><b>${Number(g[FIELD[k]]) || 0}</b></button>`;
   }).join('');
   return `<article class="grave" data-id="${esc(g.id)}"><div class="stone c${hue(g.id)}${isNew ? ' new' : ''}">
     <div class="face" aria-hidden="true"><i></i><i></i><b></b><b></b><s></s></div>
@@ -561,7 +561,7 @@ function stone(g) {
 
 function gardenStone(g) {
   const name = esc(g.title), id = esc(g.id);
-  const reactions = ['candle','flower','metoo'].map(k => `<button data-id="${id}" data-k="${k}" aria-label="${LABEL[k]} · ${name}" title="${k === 'metoo' ? 'Ben de: bu bana da oldu' : LABEL[k]}" aria-pressed="${!!mine[g.id+k]}">${sprites[k] || ICON[k]} ${Number(g[FIELD[k]])||0}</button>`).join('');
+  const reactions = ['candle','flower','metoo'].map(k => `<button data-id="${id}" data-k="${k}" aria-label="${LABEL[k]} · ${name}" title="${kendiBende(g.id, k) ? 'Bu senin taşın' : k === 'metoo' ? 'Ben de: bu bana da oldu' : LABEL[k]}"${kendiBende(g.id, k) ? ' aria-disabled="true"' : ''} aria-pressed="${!!mine[g.id+k]}">${sprites[k] || ICON[k]} ${Number(g[FIELD[k]])||0}</button>`).join('');
   return `<article class="grave gardenStone" data-id="${id}">
   <button type="button" class="stone c${hue(g.id)}" aria-label="${name} mezarını aç">
     <span class="face" aria-hidden="true"><i></i><i></i><b></b><b></b><s></s></span>
@@ -707,6 +707,7 @@ async function onAct(e) {
   const b = e.target.closest('button[data-k]'); if (!b) return;
   const id = b.dataset.id, k = b.dataset.k;
   if (k === 'candle') { b.disabled = true; await lightCandle(id); b.disabled = false; return; }
+  if (kendiBende(id, k)) { toast('Bu senin taşın. "Ben de" başkaları için.'); return; }
   if (k !== 'candle' && mine[id + k]) { toast(k === 'candle' ? 'Bu mezara zaten mum yaktın.' : k === 'flower' ? 'Çiçeğin zaten orada.' : 'Zaten "ben de" dedin.'); return; }
   b.disabled = true;
   try {
@@ -870,6 +871,8 @@ function progress(p) {
   return { cur, streak };
 }
 let PLANS = [], MINE = [];
+// "Ben de" başkasının taşı içindir, kendi taşında kapalı görünür.
+const kendiBende = (id, k) => k === 'metoo' && MINE.some(x => x.id === id);
 const remindTime = () => { try { const t = localStorage.getItem('mezarlik-saat'); return /^\d\d:00$/.test(t || '') ? t : '20:00'; } catch (e) { return '20:00'; } };
 const remindUrl = (id, kind, t) => '/api/revivals/' + encodeURIComponent(id) + (kind === 'ics' ? '/takvim.ics' : '/google') + '?saat=' + encodeURIComponent(t);
 const REMIND_WHEN = { 7: 'her gün', 5: 'hafta içi her gün', 3: 'pazartesi, çarşamba ve cuma', 1: 'çarşamba' };
@@ -978,7 +981,9 @@ async function loadAnalytics() {
 }
 async function loadMine() {
   try {
+    const onceki = MINE.map(g => g.id).join();
     MINE = (await api('/api/mine')).graves || [];
+    if (MINE.map(g => g.id).join() !== onceki) render();
     $('mineSum').textContent = MINE.length ? (HESAP ? 'Gömdüğün işler.' : 'Bu tarayıcıdan gömdüğün işler.') + ' Düzenleyebilir, silebilir ya da paylaşabilirsin.' : 'Henüz bir iş gömmedin. Gömdüğün işler burada listelenir.';
     $('mine').innerHTML = MINE.map(g => `<li><div class="ph"><div><b>${esc(g.title)}</b><span>${g.kind === 'failed' ? 'Denendi, olmadı' : 'Yarım kaldı'}, ${Number(g.candles) || 0} mum, ${Number(g.flowers) || 0} çiçek</span></div><div class="mbtns"><button type="button" class="shp" data-gedit="${esc(g.id)}">Düzenle</button><button type="button" class="shp" data-gdel="${esc(g.id)}">Sil</button><button type="button" class="shp" data-gshare="${esc(g.id)}">Paylaş</button></div></div></li>`).join('');
   } catch (e) {}

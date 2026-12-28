@@ -169,3 +169,16 @@ test('Hedefi küçültmek taşı kırarsa sahne açılır ve mumlar güncellenir
   assert.equal(await s.textContent('#bal'), '4');
   await s.close();
 });
+test('Kendi taşında "Ben de" kapalı görünür, basınca sayı artmaz', { skip }, async () => {
+  const s = await tarayici.newPage({ viewport: { width: 390, height: 844 } });
+  await s.goto(url);
+  await s.click('.heroActions [data-bury]');
+  await s.fill('#fTitle', 'Kendi taşım');
+  await s.click('#fBtn');
+  const b = s.locator('.gardenStone', { hasText: 'Kendi taşım' }).locator('[data-k=metoo][aria-disabled=true]');
+  await b.waitFor();
+  await b.click({ force: true });
+  await s.locator('#toast', { hasText: 'Bu senin taşın' }).waitFor();
+  assert.equal((await b.textContent()).trim(), '0');
+  await s.close();
+});

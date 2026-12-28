@@ -152,7 +152,7 @@ Site üyeliksiz çalışır: her tarayıcı rastgele bir kimlik alır. İsteyen 
 ## API
 - `GET /api/graves?sort=new|mourned&cat=...`
 - `POST /api/graves` `{title, cat, cause, epitaph, born, died, by}`
-- `POST /api/graves/:id/candle|flower|metoo` (mum hakkı harcar; çiçek ve "ben de" ücretsizdir, her kişiden bir kez sayılır)
+- `POST /api/graves/:id/candle|flower|metoo` (mum hakkı harcar; çiçek ve "ben de" ücretsizdir, her kişiden bir kez sayılır; kendi taşına "ben de" denemez)
 - `POST /api/graves/:id/sil` ve `/duzenle` `{title, epitaph, lesson}`: yalnızca taşı gömen tarayıcı yapabilir. Silinen taşı dirilten başkalarının planları kalır
 - `POST /api/graves/:id/bildir`: uygunsuz içerik bildirimi; 3 farklı bağlantıdan (IP) bildirilince taş listeden gizlenir (silinmez)
 - `POST /api/hesap/ac` ve `/gir` `{ad, sifre, aktar}`: `aktar: true` misafirken gömülenleri hesaba taşır. `/cik`, `/sifre` `{sifre, yeni}`, `/sil` `{sifre}`

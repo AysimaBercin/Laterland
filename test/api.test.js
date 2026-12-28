@@ -217,3 +217,13 @@ test('Şifre değişince diğer cihazlar çıkar; hesap silinince taş kalır, p
   assert.equal(kalan.revived, 0);
   await hesapIstegi('hesap/sifre', { sifre: 'x', yeni: 'başka bir şifre' }, { durum: 401, ip });
 });
+test('Ölüm sebebinde "Diğer" seçilince yazılan sebep kaydedilir, denetlenir ve analize girer',async()=>{
+  const kisi='demo-kisi-sebep', ip='198.51.100.77', diger={...grave,cause:'Diğer'};
+  const g=await api('graves',{...diger,causeOther:'  Havalar çok soğuktu '},201,kisi,ip);
+  assert.equal(g.cause,'Havalar çok soğuktu');
+  assert.ok((await api('analytics?days=0')).causes.some(x=>x.name==='Havalar çok soğuktu'));
+  assert.equal((await api('graves',{...diger},201,kisi,ip)).cause,'Diğer');
+  assert.equal((await api('graves',{...grave,causeOther:'Yok sayılır'},201,kisi,ip)).cause,grave.cause);
+  await api('graves',{...diger,causeOther:'www.reklam.com'},400,kisi,ip);
+  await api('graves',{...grave,cause:'Listede olmayan'},400,kisi,ip);
+});

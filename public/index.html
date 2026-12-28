@@ -314,7 +314,7 @@ footer{padding:26px max(5vw,16px);font-size:12px;color:var(--mut);text-align:cen
       <input id="fTitle" maxlength="60" placeholder="Örn. Her gün 10.000 adım ya da staj başvurusu" required>
       <div class="row2">
         <div><label for="fCat">Kategori</label><select id="fCat"></select><input id="fCatOther" maxlength="24" placeholder="Kategorini yaz" aria-label="Kendi kategorin" hidden style="margin-top:6px"></div>
-        <div><label for="fCause">Ölüm sebebi</label><select id="fCause"></select></div>
+        <div><label for="fCause">Ölüm sebebi</label><select id="fCause"></select><input id="fCauseOther" maxlength="40" placeholder="Sebebini yaz" aria-label="Kendi ölüm sebebin" hidden style="margin-top:6px"></div>
       </div>
       <div class="row2">
         <div><label for="fBorn">Başladığın gün</label><input id="fBorn" type="date"></div>
@@ -765,7 +765,7 @@ function makeShare(g) {
     const sb = $('shShare'); if (sb) sb.addEventListener('click', () => navigator.share({ files: [file], title: 'Laterland' }).catch(() => {}));
   }, 'image/png');
 }
-const SUGGEST = { 'Yarın başlarım': 'Şimdi 5 dakikalık bir zamanlayıcı kur ve sadece başla.', 'Hedef çok büyüktü': 'Hedefi 10 parçaya böl, bugün sadece ilk parçayı yap.', 'Plansız başladım': '3 maddelik mini plan yaz: ne, ne zaman, nerede.', 'Sonuç alamadım': 'İşe yaramayan tek şeyi yaz, sadece onu değiştirip yeniden dene.', 'Motivasyon kaybı': 'Bunu neden istediğini tek cümleyle yaz ve görünür bir yere as.', 'Telefon ve diziler': 'Telefonu başka odaya koy, 15 dakika sadece bu işe ayır.', 'Sınav haftası': 'Sınavdan sonraki ilk güne 10 dakikalık bir hatırlatıcı kur.', 'Mükemmeliyetçilik': '5 dakikada bilerek "yeterince iyi" bir ilk taslak yap.', 'Başka işe geçtim': 'Yeni fikri bir nota yazıp park et, bu işe 5 dakika ver.', 'Diğer': 'Bu işin en küçük ilk adımını yaz ve 5 dakika içinde yap.' };
+const SUGGEST = { __proto__: null, 'Yarın başlarım': 'Şimdi 5 dakikalık bir zamanlayıcı kur ve sadece başla.', 'Hedef çok büyüktü': 'Hedefi 10 parçaya böl, bugün sadece ilk parçayı yap.', 'Plansız başladım': '3 maddelik mini plan yaz: ne, ne zaman, nerede.', 'Sonuç alamadım': 'İşe yaramayan tek şeyi yaz, sadece onu değiştirip yeniden dene.', 'Motivasyon kaybı': 'Bunu neden istediğini tek cümleyle yaz ve görünür bir yere as.', 'Telefon ve diziler': 'Telefonu başka odaya koy, 15 dakika sadece bu işe ayır.', 'Sınav haftası': 'Sınavdan sonraki ilk güne 10 dakikalık bir hatırlatıcı kur.', 'Mükemmeliyetçilik': '5 dakikada bilerek "yeterince iyi" bir ilk taslak yap.', 'Başka işe geçtim': 'Yeni fikri bir nota yazıp park et, bu işe 5 dakika ver.', 'Diğer': 'Bu işin en küçük ilk adımını yaz ve 5 dakika içinde yap.' };
 let CITIES = [];
 const OUTDOOR = ['Spor', 'Hobi', 'Diğer'];
 const loc = c => { const v = (c.match(/[aeıioöuü]/gi) || ['a']).pop().toLocaleLowerCase('tr'), hard = /[çfhkpsşt]$/i.test(c); return c + "'" + (hard ? 't' : 'd') + ('eiöü'.includes(v) ? 'e' : 'a'); };
@@ -1166,17 +1166,18 @@ try { localStorage.removeItem('mezarlik-ad'); } catch (e) {}
 
 $('gom').addEventListener('submit', async e => {
   e.preventDefault(); $('fErr').textContent = '';
-  const body = { title: $('fTitle').value, cat: $('fCat').value, catOther: $('fCatOther').value, cause: $('fCause').value, born: $('fBorn').value, died: $('fDied').value, epitaph: $('fEpi').value, by: $('fBy').value, lesson: $('fLes').value, kind: document.querySelector('input[name=kind]:checked').value };
+  const body = { title: $('fTitle').value, cat: $('fCat').value, catOther: $('fCatOther').value, cause: $('fCause').value, causeOther: $('fCauseOther').value, born: $('fBorn').value, died: $('fDied').value, epitaph: $('fEpi').value, by: $('fBy').value, lesson: $('fLes').value, kind: document.querySelector('input[name=kind]:checked').value };
   if (body.title.trim().length < 2) { $('fErr').textContent = 'Neyi gömdüğünü yaz.'; $('fTitle').focus(); return; }
   if (body.cat === 'Diğer' && body.catOther.trim().length < 2) { $('fErr').textContent = 'Kategorini yaz ya da listeden seç.'; $('fCatOther').focus(); return; }
+  if (body.cause === 'Diğer' && body.causeOther.trim().length < 2) { $('fErr').textContent = 'Sebebini yaz ya da listeden seç.'; $('fCauseOther').focus(); return; }
   $('fBtn').disabled = true; $('fBtn').textContent = 'Toprak atılıyor…';
   try {
     const made = await api('/api/graves', body);
     if (made.me) setBal(made.me.candles);
     myLast = made.id;
-    $('fBy').value = ''; $('fCatOther').value = ''; $('fTitle').value = ''; $('fEpi').value = ''; $('fBorn').value = ''; $('fLes').value = ''; $('cLes').textContent = '0/120'; $('cTitle').textContent = '0/60'; $('cEpi').textContent = '0/120';
+    $('fBy').value = ''; $('fCatOther').value = ''; $('fCauseOther').value = ''; $('fTitle').value = ''; $('fEpi').value = ''; $('fBorn').value = ''; $('fLes').value = ''; $('cLes').textContent = '0/120'; $('cTitle').textContent = '0/60'; $('cEpi').textContent = '0/120';
     sort = 'new'; document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', x.dataset.sort === 'new' ? 'true' : 'false'));
-    $('tCat').value = ''; $('tQ').value = ''; $('burial').close(); $('gom').reset(); $('fCatOther').hidden = true; $('fDied').value=turkeyDay(Date.now());
+    $('tCat').value = ''; $('tQ').value = ''; $('burial').close(); $('gom').reset(); $('fCatOther').hidden = $('fCauseOther').hidden = true; $('fDied').value=turkeyDay(Date.now());
     graves.unshift(made); render(); loadGraves(); loadStats(); loadMine(); loadAnalytics();
     showTab('taslar');
     toast('Yarım kalanı kabul etmek cesaret ister. Hazır olunca mezar taşına dokunup diriltebilirsin.');
@@ -1213,7 +1214,7 @@ api('/api/meta').then(m => {
   $('fCat').innerHTML = opts(m.cats); $('fCause').innerHTML = opts(m.causes); $('tCat').innerHTML += opts(m.cats);
   CITIES = m.cities || [];
 }).catch(() => {});
-$('fCat').addEventListener('change', () => { const o = $('fCat').value === 'Diğer'; $('fCatOther').hidden = !o; if (o) $('fCatOther').focus(); });
+for (const k of ['fCat', 'fCause']) $(k).addEventListener('change', () => { const o = $(k).value === 'Diğer'; $(k + 'Other').hidden = !o; if (o) $(k + 'Other').focus(); });
 const TAB_OF = { anasayfa:'gom', gom:'gom', taslar:'gom', buyuk:'gom', planlar:'planlar', hayaletler:'planlar', analiz:'analiz', disiplin:'disiplin' };
 const links = [...document.querySelectorAll('.sections [data-tab]')];
 const mast = document.querySelector('.mast');

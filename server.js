@@ -577,13 +577,13 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'POST' && url.pathname === '/api/graves') {
       if (limited(ip)) return send(res, 429, { error: 'Biraz yavaş. Mezarlık kazıcısı yoruldu.' });
       const b = await readBody(req);
-      const catOther = clean(b.catOther, 24);
-      const g = { title: clean(b.title, 60), cat: b.cat === 'Diğer' && catOther.length >= 2 ? catOther : b.cat, cause: b.cause, epitaph: clean(b.epitaph, 120), born: b.born || null, died: b.died || null, by: clean(b.by, 30), kind: KINDS.includes(b.kind) ? b.kind : 'abandoned', lesson: clean(b.lesson, 120), owner: vid };
+      const catOther = clean(b.catOther, 24), causeOther = clean(b.causeOther, 40);
+      const g = { title: clean(b.title, 60), cat: b.cat === 'Diğer' && catOther.length >= 2 ? catOther : b.cat, cause: b.cause === 'Diğer' && causeOther.length >= 2 ? causeOther : b.cause, epitaph: clean(b.epitaph, 120), born: b.born || null, died: b.died || null, by: clean(b.by, 30), kind: KINDS.includes(b.kind) ? b.kind : 'abandoned', lesson: clean(b.lesson, 120), owner: vid };
       if (g.title.length < 2) return send(res, 400, { error: 'Neyi gömdüğünü yaz.' });
       if (g.epitaph.length < 2) g.epitaph = DEFAULT_EPITAPH;
-      if (!CATS.includes(b.cat) || !CAUSES.includes(g.cause)) return send(res, 400, { error: 'Kategori ya da ölüm sebebi geçersiz.' });
+      if (!CATS.includes(b.cat) || !CAUSES.includes(b.cause)) return send(res, 400, { error: 'Kategori ya da ölüm sebebi geçersiz.' });
       if (!isDate(g.born) || !isDate(g.died)) return send(res, 400, { error: 'Tarih biçimi geçersiz.' });
-      const bad = badText(g.title) || badText(g.cat) || badText(g.epitaph) || badText(g.lesson) || badText(g.by);
+      const bad = badText(g.title) || badText(g.cat) || badText(g.cause) || badText(g.epitaph) || badText(g.lesson) || badText(g.by);
       if (bad) return send(res, 400, { error: bad });
       if (g.born > trDate() || g.died > trDate()) return send(res,400,{error:'Gelecekteki bir tarihi seçemezsin.'});
       if (g.born && g.died && g.born > g.died) return send(res, 400, { error: 'Ölüm tarihi doğumdan önce olamaz. Bu kadar da erteleme olmaz.' });

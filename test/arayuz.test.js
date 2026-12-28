@@ -138,3 +138,22 @@ test('Misafir hesap açar, taşı hesaba geçer; çıkınca görünmez, başka c
   assert.deepEqual([...pc.hatalar, ...tel.hatalar], []);
   await pc.context().close(); await tel.context().close();
 });
+test('Kategori ve ölüm sebebinde "Diğer" seçilince yazma alanı açılır', { skip }, async () => {
+  const s = await tarayici.newPage({ viewport: { width: 390, height: 844 } });
+  await s.goto(url);
+  await s.click('.heroActions [data-bury]');
+  await s.fill('#fTitle', 'Bahçe işleri');
+  for (const k of ['#fCat', '#fCause']) {
+    assert.equal(await s.isVisible(k + 'Other'), false);
+    await s.selectOption(k, 'Diğer');
+    assert.equal(await s.isVisible(k + 'Other'), true);
+  }
+  await s.fill('#fCatOther', 'Bahçe');
+  await s.click('#fBtn');
+  assert.equal(await s.textContent('#fErr'), 'Sebebini yaz ya da listeden seç.');
+  await s.fill('#fCauseOther', 'Toprak donmuştu, kürek de kırılmıştı');
+  await s.click('#fBtn');
+  await s.locator('.stoneCause', { hasText: 'Toprak donmuştu, kürek de kırılmıştı' }).waitFor();
+  assert.equal(await s.isVisible('#fCauseOther'), false);
+  await s.close();
+});

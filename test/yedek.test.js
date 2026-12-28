@@ -36,5 +36,9 @@ test('Eski sürümden kalan veritabanı (yeni tablolar yokken) yedeklenip yükle
     // Canlı veritabanı da aynı yoldan yükseltilir: eski diriltme ödülünü almış sayılır.
     await kur(eski);
     assert.equal((await eski.query('SELECT count(*)::int AS n FROM rewards')).rows[0].n, 1);
+    // Sonradan başlayan plan ödülünü taş kırılınca alır, sunucunun yeniden açılması onu almış saymaz.
+    await eski.query(`INSERT INTO revivals (id, grave_id, visitor, step) VALUES ('p2', 't1', 'yeni-kisi', 'Beş dakika')`);
+    await kur(eski);
+    assert.equal((await eski.query('SELECT count(*)::int AS n FROM rewards')).rows[0].n, 1);
   } finally { await eski.end(); await yeni.end(); }
 });

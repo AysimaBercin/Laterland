@@ -69,7 +69,7 @@ Ayrı bir şema komutu yok. Sunucu her açılışta `sema.js` içindeki tablolar
 | `revivals` | Diriltme planları: ilk adım, haftalık hedef, işaretlenen günler |
 | `visitors` | Ziyaretçi kimliği ve mum hakkı |
 | `reactions` | Kimin hangi taşa çiçek ya da "Ben de" bıraktığı |
-| `rewards` | Hangi diriltmenin mum ödülü verdiği |
+| `rewards` | Kimin hangi taşın mum ödülünü aldığı (taş kırılınca, bir kez) |
 | `reports` | Uygunsuz içerik bildirimleri |
 | `accounts`, `sessions` | İsteğe bağlı üyelik ve açık oturumlar |
 | `settings` | Sunucunun ürettiği gizli tuz |

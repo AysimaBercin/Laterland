@@ -69,9 +69,11 @@ test('Taşı kırılan işin gün kutuları kalkar, hayaleti buluşma yerine ge�
 test('Son gün işaretlenince kırılma sahnesi açılır, kapanınca buluşma yerine inilir', { skip }, async () => {
   const p = plan('c', 'Koşu', false); p.days = [];
   const s = await planlarla([p]);
-  await s.route('**/api/revivals/c/day', r => { p.days = [bugun()]; p.brokenAt = gun(0); return r.fulfill({ json: p }); });
+  await s.route('**/api/revivals/c/day', r => { p.days = [bugun()]; p.brokenAt = gun(0); return r.fulfill({ json: { ...p, me: { candles: 4, odul: 3 } } }); });
   await s.locator('.day.today').click();
   await s.locator('.bs').waitFor();
+  assert.match(await s.textContent('.bs-t'), /3 mum hakkı kazandın/);
+  assert.equal(await s.textContent('#bal'), '4');
   await s.locator('[data-ghost=c]').waitFor({ state: 'attached' });
   await s.keyboard.press('Escape');
   await s.waitForFunction(() => { const r = document.querySelector('#hayaletler').getBoundingClientRect(); return !document.querySelector('.bs') && r.top < innerHeight / 2; });

@@ -41,9 +41,11 @@ async function kur(pool) {
   // Her ziyaretçi bir taşa her tepkiden bir kez bırakabilir.
   await pool.query(`CREATE TABLE IF NOT EXISTS reactions (grave_id TEXT NOT NULL, visitor TEXT NOT NULL, kind TEXT NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(), PRIMARY KEY (grave_id, visitor, kind))`);
-  // Mum ödülü taş başına bir kez verilir. Eski diriltmeler ödülünü almış sayılır.
+  // Mum ödülü taş kırılınca, taş başına bir kez verilir. Tablo ilk kurulurken var olan diriltmeler ödülünü almış sayılır;
+  // bu her açılışta yapılmaz, yoksa süren planlar taş kırılınca ödül alamaz.
+  const odulVar = (await pool.query(`SELECT to_regclass('rewards') IS NOT NULL AS var`)).rows[0].var;
   await pool.query('CREATE TABLE IF NOT EXISTS rewards (visitor TEXT NOT NULL, grave_id TEXT NOT NULL, PRIMARY KEY (visitor, grave_id))');
-  await pool.query('INSERT INTO rewards (visitor, grave_id) SELECT DISTINCT visitor, grave_id FROM revivals ON CONFLICT DO NOTHING');
+  if (!odulVar) await pool.query('INSERT INTO rewards (visitor, grave_id) SELECT DISTINCT visitor, grave_id FROM revivals ON CONFLICT DO NOTHING');
   // İsteğe bağlı üyelik. visitor: hesabın taşlarını, mumlarını ve planlarını bağlayan kimlik; tarayıcıya hiç gönderilmez.
   await pool.query(`CREATE TABLE IF NOT EXISTS accounts (username TEXT PRIMARY KEY, pass_hash TEXT NOT NULL, visitor TEXT NOT NULL UNIQUE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now())`);

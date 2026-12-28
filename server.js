@@ -9,7 +9,7 @@ const PORT = process.env.PORT || 3000;
 const CATS = ['Spor', 'Dil öğrenme', 'Yan proje', 'Diyet', 'Kitap', 'Ders', 'Hobi', 'Diğer'];
 const CAUSES = ['Yarın başlarım', 'Hedef çok büyüktü', 'Plansız başladım', 'Sonuç alamadım', 'Motivasyon kaybı', 'Telefon ve diziler', 'Sınav haftası', 'Mükemmeliyetçilik', 'Başka işe geçtim', 'Diğer'];
 const KINDS = ['abandoned', 'failed'];
-const REVIVE_REWARD = 3;
+const BREAK_REWARD = 3;
 const REPORT_HIDE = 3; // 3 farklı ziyaretçi bildirince taş listeden gizlenir (silinmez)
 const DEFAULT_EPITAPH = 'Bir gün başlanacaktı.';
 const REACTIONS = { candle: 'candles', flower: 'flowers', metoo: 'metoo' };
@@ -17,7 +17,7 @@ const CITIES = { 'İstanbul': [41.01, 28.98], 'Ankara': [39.93, 32.86], 'İzmir'
 
 // ---------- Depolama: DATABASE_URL varsa PostgreSQL, yoksa bellek (yerel geliştirme) ----------
 // Hoş geldin mumu ve aynı taşın ödülü iki kez sayılmaz.
-const tasinanMum = (mum, tekrar, yeniHesap) => yeniHesap ? mum - 1 : Math.max(0, mum - 1 - REVIVE_REWARD * tekrar);
+const tasinanMum = (mum, tekrar, yeniHesap) => yeniHesap ? mum - 1 : Math.max(0, mum - 1 - BREAK_REWARD * tekrar);
 let store, salt = crypto.randomBytes(32).toString('hex');
 if (process.env.DATABASE_URL) {
   const { baglan, kur, tuz } = require('./sema');
@@ -615,8 +615,7 @@ const server = http.createServer(async (req, res) => {
       const x = await store.revive(rv[1], vid, step, planB, city, goal);
       if (x === 'dup') return send(res, 409, { error: 'Bu işi zaten dirilttin. Diriltme planlarında devam edebilirsin.' });
       if (!x) return send(res, 404, { error: 'Mezar bulunamadı.' });
-      const me = await store.reward(vid, rv[1], REVIVE_REWARD); // bir taşı ilk kez diriltmek 3 mum kazandırır
-      return send(res, 201, { ...x, me });
+      return send(res, 201, { ...x, me: await store.me(vid) });
     }
     const rday = url.pathname.match(/^\/api\/revivals\/([\w-]{1,64})\/day$/);
     if (req.method === 'POST' && rday) {
@@ -628,7 +627,9 @@ const server = http.createServer(async (req, res) => {
       if (back > 6) return send(res, 400, { error: 'Sadece son 7 günü işaretleyebilirsin.' });
       const x = await store.toggleDay(rday[1], vid, b.day, b.b === true, b.mark === true);
       if (x === 'early') return send(res, 400, { error: 'Diriltmeden önceki günleri işaretleyemezsin.' });
-      return x ? send(res, 200, x) : send(res, 404, { error: 'Plan bulunamadı.' });
+      if (!x) return send(res, 404, { error: 'Plan bulunamadı.' });
+      if (x.brokenAt) x.me = await store.reward(vid, x.graveId, BREAK_REWARD); // taş kırılınca, taş başına bir kez
+      return send(res, 200, x);
     }
     const rop = url.pathname.match(/^\/api\/revivals\/([\w-]{1,64})\/(goal|wake|abandon)$/);
     if (req.method === 'POST' && rop) {
@@ -680,7 +681,7 @@ const server = http.createServer(async (req, res) => {
       let me = null;
       if (m[2] === 'candle') {
         me = await store.spend(vid);
-        if (!me) return send(res, 402, { error: 'Mum hakkın kalmadı. Bir işi ilk kez dirilttiğinde 3 mum kazanırsın.', candles: 0 });
+        if (!me) return send(res, 402, { error: 'Mum hakkın kalmadı. Dirilttiğin bir işin taşını kırınca 3 mum kazanırsın.', candles: 0 });
       }
       const g = m[2] === 'candle' ? await store.react(m[1], 'candles') : await store.reactOnce(m[1], vid, m[2]);
       if (g === 'dup') return send(res, 409, { error: m[2] === 'flower' ? 'Çiçeğin zaten orada.' : 'Zaten "ben de" dedin.' });

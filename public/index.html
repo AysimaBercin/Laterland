@@ -302,7 +302,7 @@ footer{padding:26px max(5vw,16px);font-size:12px;color:var(--mut);text-align:cen
 <div class="explain"><svg class="pix" viewBox="0 0 24 24" aria-hidden="true" shape-rendering="crispEdges"><path fill="#7a7aaf" d="M4 18V7h2V4h3V2h6v2h3v3h2v11h2v4H2v-4z"/><path fill="#c1b5f7" d="M5 17V7h2V5h2V3h6v2h2v2h1v10zM2 18h18v2H2z"/><path fill="#5f5a91" d="M10 7h3v2h2v2h-2v4h-3v-4H8V9h2z"/></svg><div><b>Bir işi göm</b><p>Yarım kalan işi ve seni durduran nedeni yaz. İstersen başkasına yol gösterecek bir ders bırak. Mezar taşın herkese açık.</p></div>
 <svg class="pix" viewBox="0 0 24 24" aria-hidden="true" shape-rendering="crispEdges"><path fill="#33ac88" d="M11 12h2v10h-2zM2 8h7v2h2v5H6v-2H4v-2H2zM13 6h3V4h6v6h-2v2h-7z"/><path fill="#7aefac" d="M1 7h7v2h2v3H6v-2H3V9H1zM12 7h2V5h3V3h6v3h-4v2h-3v2h-4z"/></svg><div><b>Yeniden başla</b><p>Herhangi bir taşı aç. Küçük bir adım ve haftalık hedef seç. Planlarım’da beş dakika odaklan, çalıştığın günleri işaretle.</p></div>
 <svg class="pix" viewBox="0 0 24 24" aria-hidden="true" shape-rendering="crispEdges"><path fill="#85cbfc" d="M2 4h9v2h2V4h9v15h-8v2h-4v-2H2z"/><path fill="#d0ecff" d="M3 3h6v2h2v12H9v-1H3zm10 2h2V3h6v13h-6v1h-2z"/></svg><div><b>Mezar taşını kır</b><p>Her hafta en fazla hedefin kadar gün sayılır. Haftalık hedefinin üç katına ulaşınca taş kırılır. Bir hafta kaçırırsan önceki emeğin kaybolmaz.</p></div>
-<svg class="pix" viewBox="0 0 24 24" aria-hidden="true" shape-rendering="crispEdges"><path fill="#ff9742" d="M11 1h2v3h2v5H9V5h2z"/><path fill="#fff48c" d="M11 5h2v4h-2z"/><path fill="#de9051" d="M7 11h10v9h3v2H4v-2h3z"/><path fill="#ffe0a2" d="M7 11h8v9H7z"/><path fill="#fff5dc" d="M7 11h9v2h-3v3h-2v-3H7z"/></svg><div><b>Biraz ışık bırak</b><p>İlk mumun hediye. Bir işi ilk kez dirilttiğinde üç mum kazanırsın. Bir mezara mum yakmak bir hak harcar, çiçek bırakmak ücretsiz.</p></div></div>
+<svg class="pix" viewBox="0 0 24 24" aria-hidden="true" shape-rendering="crispEdges"><path fill="#ff9742" d="M11 1h2v3h2v5H9V5h2z"/><path fill="#fff48c" d="M11 5h2v4h-2z"/><path fill="#de9051" d="M7 11h10v9h3v2H4v-2h3z"/><path fill="#ffe0a2" d="M7 11h8v9H7z"/><path fill="#fff5dc" d="M7 11h9v2h-3v3h-2v-3H7z"/></svg><div><b>Biraz ışık bırak</b><p>İlk mumun hediye. Dirilttiğin işin taşını kırıp hayaletini çıkarınca üç mum kazanırsın. Bir mezara mum yakmak bir hak harcar, çiçek bırakmak ücretsiz.</p></div></div>
 <button class="cta" data-bury>Bir işi göm</button></dialog>
 <main class="band tabp" data-panel="gom">
   <div class="wrap">
@@ -314,7 +314,7 @@ footer{padding:26px max(5vw,16px);font-size:12px;color:var(--mut);text-align:cen
       <input id="fTitle" maxlength="60" placeholder="Örn. Her gün 10.000 adım ya da staj başvurusu" required>
       <div class="row2">
         <div><label for="fCat">Kategori</label><select id="fCat"></select><input id="fCatOther" maxlength="24" placeholder="Kategorini yaz" aria-label="Kendi kategorin" hidden style="margin-top:6px"></div>
-        <div><label for="fCause">Ölüm sebebi</label><select id="fCause"></select></div>
+        <div><label for="fCause">Ölüm sebebi</label><select id="fCause"></select><input id="fCauseOther" maxlength="40" placeholder="Sebebini yaz" aria-label="Kendi ölüm sebebin" hidden style="margin-top:6px"></div>
       </div>
       <div class="row2">
         <div><label for="fBorn">Başladığın gün</label><input id="fBorn" type="date"></div>
@@ -451,7 +451,7 @@ footer{padding:26px max(5vw,16px);font-size:12px;color:var(--mut);text-align:cen
 </section>
 
 <section class="board tabp" data-panel="gom" id="buyuk" aria-labelledby="hBoard">
-  <div class="head"><div><h2 id="hBoard">Büyük mezarlık</h2><p>Gömülen her iş burada yerini alır. Bir taşa dokun, ayrıntısını gör, mum yak ya da çiçek bırak.</p><p class="rules">Mum hakkı: başta 1, bir işi ilk diriltmende +3. Çiçek bırakmak ücretsiz.</p></div></div>
+  <div class="head"><div><h2 id="hBoard">Büyük mezarlık</h2><p>Gömülen her iş burada yerini alır. Bir taşa dokun, ayrıntısını gör, mum yak ya da çiçek bırak.</p><p class="rules">Mum hakkı: başta 1, bir taşı kırınca +3. Çiçek bırakmak ücretsiz.</p></div></div>
   <div class="field">
     <svg class="moon" viewBox="0 0 150 150" aria-hidden="true"><defs><radialGradient id="moonGlow2"><stop stop-color="#b8ded8" stop-opacity=".28"/><stop offset="1" stop-color="#b8ded8" stop-opacity="0"/></radialGradient><mask id="moonCut2"><rect width="150" height="150" fill="#fff"/><circle cx="85" cy="67" r="23" fill="#000"/></mask></defs><circle cx="75" cy="75" r="68" fill="url(#moonGlow2)"/><circle cx="75" cy="75" r="26" fill="#e7ead0" mask="url(#moonCut2)"/></svg>
     <svg class="land" viewBox="0 65 1200 110" preserveAspectRatio="none" aria-hidden="true"><path d="M0 130Q220 65 450 116T850 105T1200 115V175H0Z" fill="#13373c"/><path d="M0 155Q300 105 600 155T1200 135V175H0Z" fill="#102f35"/></svg>
@@ -540,7 +540,7 @@ function stone(g) {
   const isNew = !first && !seen.has(g.id);
   const acts = Object.keys(FIELD).map(k => {
     const on = mine[g.id + k];
-    return `<button type="button" class="${k === 'flower' ? 'fl' : ''}" data-id="${esc(g.id)}" data-k="${k}" aria-pressed="${on ? 'true' : 'false'}" aria-label="${LABEL[k]}: ${Number(g[FIELD[k]]) || 0}">${ICON[k]}<span class="al">${LABEL[k]}</span><b>${Number(g[FIELD[k]]) || 0}</b></button>`;
+    return `<button type="button" class="${k === 'flower' ? 'fl' : ''}" data-id="${esc(g.id)}" data-k="${k}" aria-pressed="${on ? 'true' : 'false'}"${kendiBende(g.id, k) ? ' aria-disabled="true"' : ''} aria-label="${LABEL[k]}: ${Number(g[FIELD[k]]) || 0}">${ICON[k]}<span class="al">${LABEL[k]}</span><b>${Number(g[FIELD[k]]) || 0}</b></button>`;
   }).join('');
   return `<article class="grave" data-id="${esc(g.id)}"><div class="stone c${hue(g.id)}${isNew ? ' new' : ''}">
     <div class="face" aria-hidden="true"><i></i><i></i><b></b><b></b><s></s></div>
@@ -561,7 +561,7 @@ function stone(g) {
 
 function gardenStone(g) {
   const name = esc(g.title), id = esc(g.id);
-  const reactions = ['candle','flower','metoo'].map(k => `<button data-id="${id}" data-k="${k}" aria-label="${LABEL[k]} · ${name}" title="${k === 'metoo' ? 'Ben de: bu bana da oldu' : LABEL[k]}" aria-pressed="${!!mine[g.id+k]}">${sprites[k] || ICON[k]} ${Number(g[FIELD[k]])||0}</button>`).join('');
+  const reactions = ['candle','flower','metoo'].map(k => `<button data-id="${id}" data-k="${k}" aria-label="${LABEL[k]} · ${name}" title="${kendiBende(g.id, k) ? 'Bu senin taşın' : k === 'metoo' ? 'Ben de: bu bana da oldu' : LABEL[k]}"${kendiBende(g.id, k) ? ' aria-disabled="true"' : ''} aria-pressed="${!!mine[g.id+k]}">${sprites[k] || ICON[k]} ${Number(g[FIELD[k]])||0}</button>`).join('');
   return `<article class="grave gardenStone" data-id="${id}">
   <button type="button" class="stone c${hue(g.id)}" aria-label="${name} mezarını aç">
     <span class="face" aria-hidden="true"><i></i><i></i><b></b><b></b><s></s></span>
@@ -650,11 +650,11 @@ function showDetail() {
   $('dBtn').disabled = false;
 }
 function pick(id) { sel = id; showDetail(); renderYard(); openModal(id); }
-const NOMORE = 'Mum hakkın kalmadı. Bir işi ilk kez dirilttiğinde 3 mum kazanırsın.';
+const NOMORE = 'Mum hakkın kalmadı. Dirilttiğin bir işin taşını kırınca 3 mum kazanırsın.';
 let firstAsked = false; try { firstAsked = !!localStorage.getItem('mezarlik-ilk-mum'); } catch (e) {}
 function askFirst(g) {
   return new Promise(ok => {
-    const box = $('ask'); $('askText').textContent = '“' + g.title + '” mezarına mum yakmak istiyor musun? Başta yalnız 1 mum hakkın var. Bir işi ilk kez dirilttiğinde 3 mum daha kazanırsın.';
+    const box = $('ask'); $('askText').textContent = '“' + g.title + '” mezarına mum yakmak istiyor musun? Başta yalnız 1 mum hakkın var. Dirilttiğin bir işin taşını kırınca 3 mum daha kazanırsın.';
     box.hidden = false; $('askYes').focus();
     const done = v => { box.hidden = true; $('askYes').onclick = $('askNo').onclick = null; ok(v); };
     $('askYes').onclick = () => done(true); $('askNo').onclick = () => done(false);
@@ -670,7 +670,7 @@ async function lightCandle(id) {
     if (g.me) setBal(g.me.candles);
     all = all.map(x => x.id === id ? g : x); graves = graves.map(x => x.id === id ? g : x);
     justLit = id; renderYard(); showDetail(); render(); updateOpenReaction(g,'candle'); loadStats();
-    toast($('bal').textContent === '0' ? 'Mumun yandı. Mum hakkın bitti; bir işi ilk kez dirilttiğinde 3 mum kazanırsın.' : 'Mumun yandı. Kalan mum hakkın: ' + $('bal').textContent);
+    toast($('bal').textContent === '0' ? 'Mumun yandı. Mum hakkın bitti; dirilttiğin bir işin taşını kırınca 3 mum kazanırsın.' : 'Mumun yandı. Kalan mum hakkın: ' + $('bal').textContent);
   } catch (e) { if (/kalmadı/.test(e.message)) setBal(0); toast(e.message); }
 }
 $('yard').addEventListener('click', e => { const l = e.target.closest('[data-light]'); if (l) { e.stopPropagation(); lightCandle(l.dataset.light); return; } const b = e.target.closest('.g'); if (b) pick(b.dataset.id); });
@@ -707,6 +707,7 @@ async function onAct(e) {
   const b = e.target.closest('button[data-k]'); if (!b) return;
   const id = b.dataset.id, k = b.dataset.k;
   if (k === 'candle') { b.disabled = true; await lightCandle(id); b.disabled = false; return; }
+  if (kendiBende(id, k)) { toast('Bu senin taşın. "Ben de" başkaları için.'); return; }
   if (k !== 'candle' && mine[id + k]) { toast(k === 'candle' ? 'Bu mezara zaten mum yaktın.' : k === 'flower' ? 'Çiçeğin zaten orada.' : 'Zaten "ben de" dedin.'); return; }
   b.disabled = true;
   try {
@@ -765,7 +766,7 @@ function makeShare(g) {
     const sb = $('shShare'); if (sb) sb.addEventListener('click', () => navigator.share({ files: [file], title: 'Laterland' }).catch(() => {}));
   }, 'image/png');
 }
-const SUGGEST = { 'Yarın başlarım': 'Şimdi 5 dakikalık bir zamanlayıcı kur ve sadece başla.', 'Hedef çok büyüktü': 'Hedefi 10 parçaya böl, bugün sadece ilk parçayı yap.', 'Plansız başladım': '3 maddelik mini plan yaz: ne, ne zaman, nerede.', 'Sonuç alamadım': 'İşe yaramayan tek şeyi yaz, sadece onu değiştirip yeniden dene.', 'Motivasyon kaybı': 'Bunu neden istediğini tek cümleyle yaz ve görünür bir yere as.', 'Telefon ve diziler': 'Telefonu başka odaya koy, 15 dakika sadece bu işe ayır.', 'Sınav haftası': 'Sınavdan sonraki ilk güne 10 dakikalık bir hatırlatıcı kur.', 'Mükemmeliyetçilik': '5 dakikada bilerek "yeterince iyi" bir ilk taslak yap.', 'Başka işe geçtim': 'Yeni fikri bir nota yazıp park et, bu işe 5 dakika ver.', 'Diğer': 'Bu işin en küçük ilk adımını yaz ve 5 dakika içinde yap.' };
+const SUGGEST = { __proto__: null, 'Yarın başlarım': 'Şimdi 5 dakikalık bir zamanlayıcı kur ve sadece başla.', 'Hedef çok büyüktü': 'Hedefi 10 parçaya böl, bugün sadece ilk parçayı yap.', 'Plansız başladım': '3 maddelik mini plan yaz: ne, ne zaman, nerede.', 'Sonuç alamadım': 'İşe yaramayan tek şeyi yaz, sadece onu değiştirip yeniden dene.', 'Motivasyon kaybı': 'Bunu neden istediğini tek cümleyle yaz ve görünür bir yere as.', 'Telefon ve diziler': 'Telefonu başka odaya koy, 15 dakika sadece bu işe ayır.', 'Sınav haftası': 'Sınavdan sonraki ilk güne 10 dakikalık bir hatırlatıcı kur.', 'Mükemmeliyetçilik': '5 dakikada bilerek "yeterince iyi" bir ilk taslak yap.', 'Başka işe geçtim': 'Yeni fikri bir nota yazıp park et, bu işe 5 dakika ver.', 'Diğer': 'Bu işin en küçük ilk adımını yaz ve 5 dakika içinde yap.' };
 let CITIES = [];
 const OUTDOOR = ['Spor', 'Hobi', 'Diğer'];
 const loc = c => { const v = (c.match(/[aeıioöuü]/gi) || ['a']).pop().toLocaleLowerCase('tr'), hard = /[çfhkpsşt]$/i.test(c); return c + "'" + (hard ? 't' : 'd') + ('eiöü'.includes(v) ? 'e' : 'a'); };
@@ -870,6 +871,8 @@ function progress(p) {
   return { cur, streak };
 }
 let PLANS = [], MINE = [];
+// "Ben de" başkasının taşı içindir, kendi taşında kapalı görünür.
+const kendiBende = (id, k) => k === 'metoo' && MINE.some(x => x.id === id);
 const remindTime = () => { try { const t = localStorage.getItem('mezarlik-saat'); return /^\d\d:00$/.test(t || '') ? t : '20:00'; } catch (e) { return '20:00'; } };
 const remindUrl = (id, kind, t) => '/api/revivals/' + encodeURIComponent(id) + (kind === 'ics' ? '/takvim.ics' : '/google') + '?saat=' + encodeURIComponent(t);
 const REMIND_WHEN = { 7: 'her gün', 5: 'hafta içi her gün', 3: 'pazartesi, çarşamba ve cuma', 1: 'çarşamba' };
@@ -973,12 +976,14 @@ async function loadAnalytics() {
     $('aLife').innerHTML = !a.avgLife.length ? '<p class="ae">Başlangıç ve bırakış tarihi girilen mezarlar burada görünür.</p>' : bars(a.avgLife.map(x => ({ name: x.name, n: x.days, label: x.days ? x.days + ' gün' : 'aynı gün' })), maxL, true);
     const t = Math.max(1, a.total), pf = Math.round(a.kinds.failed / t * 100);
     $('aKind').innerHTML = `<div class="split"><u style="width:${100 - pf}%"></u><s style="width:${pf}%"></s></div><p><b>%${100 - pf}</b> yarım bırakıldı · <b>%${pf}</b> denendi ama sonuç alınamadı</p><p><b>${a.withLesson}</b> mezarda ders çıkarıldı (%${Math.round(a.withLesson / t * 100)})</p><p>Diriltme: <b>${a.revive.total}</b> plan, <b>${a.revive.done}</b> planda en az bir gün çalışıldı (%${a.revive.rate})</p>`;
-    $('aInsight').textContent = a.causes[0] ? 'En sık ölüm sebebi "' + a.causes[0].name + '". ' + (a.avgLife[0] ? 'En kısa ömür ortalaması "' + a.avgLife[0].name + '" kategorisinde: ' + (a.avgLife[0].days ? a.avgLife[0].days + ' gün.' : 'aynı gün bırakılmış.') : '') : '';
+    $('aInsight').textContent = a.causes[0] ? (a.causes[1] && a.causes[1].n === a.causes[0].n ? 'En sık ölüm sebebinde eşitlik var. ' : 'En sık ölüm sebebi "' + a.causes[0].name + '". ') + (a.avgLife[0] ? 'En kısa ömür ortalaması "' + a.avgLife[0].name + '" kategorisinde: ' + (a.avgLife[0].days ? a.avgLife[0].days + ' gün.' : 'aynı gün bırakılmış.') : '') : '';
   } catch (e) { $('aInsight').textContent='Analiz yüklenemedi. Biraz sonra tekrar dene.'; }
 }
 async function loadMine() {
   try {
+    const onceki = MINE.map(g => g.id).join();
     MINE = (await api('/api/mine')).graves || [];
+    if (MINE.map(g => g.id).join() !== onceki) render();
     $('mineSum').textContent = MINE.length ? (HESAP ? 'Gömdüğün işler.' : 'Bu tarayıcıdan gömdüğün işler.') + ' Düzenleyebilir, silebilir ya da paylaşabilirsin.' : 'Henüz bir iş gömmedin. Gömdüğün işler burada listelenir.';
     $('mine').innerHTML = MINE.map(g => `<li><div class="ph"><div><b>${esc(g.title)}</b><span>${g.kind === 'failed' ? 'Denendi, olmadı' : 'Yarım kaldı'}, ${Number(g.candles) || 0} mum, ${Number(g.flowers) || 0} çiçek</span></div><div class="mbtns"><button type="button" class="shp" data-gedit="${esc(g.id)}">Düzenle</button><button type="button" class="shp" data-gdel="${esc(g.id)}">Sil</button><button type="button" class="shp" data-gshare="${esc(g.id)}">Paylaş</button></div></div></li>`).join('');
   } catch (e) {}
@@ -1034,20 +1039,20 @@ function milestone(big, title, text) {
 }
 const dirilttin = t => { const s = String(t || '').trim(), m = s.match(/m([ae])k?$/i); return m ? s.replace(/m[ae]k?$/i, m[1].toLowerCase() === 'a' ? 'mayı' : 'meyi') + ' dirilttin!' : '“' + s + '” işini dirilttin!'; };
 const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 7 7 .6-5.3 4.6 1.6 7L12 17.4 5.7 21.2l1.6-7L2 9.6 9 9Z" fill="#ffd84d" stroke="#9a6b00" stroke-width="1.2" stroke-linejoin="round"/></svg>';
-function breakScene(p, total) {
+function breakScene(p, total, odul) {
   document.querySelectorAll('.bs').forEach(e => e.remove());
   const S = shardsOf(p.id), li = S.order[PIECES - 1], c = S.cells[li], m = S.mid[li], col = PASTEL[hue(p.graveId || p.id)], side = SIDE[hue(p.graveId || p.id)];
   const ys = c.map(v => v[1]), top = Math.min(...ys), bot = Math.max(...ys);
   const pile = S.order.slice(PIECES - 8, PIECES - 1).map(i => `<path d="${polyD(S.cells[i])}" transform="translate(${S.dx[i]} 163) rotate(${S.rot[i]}) scale(.34) translate(${-S.mid[i][0].toFixed(1)} ${-S.mid[i][1].toFixed(1)})"/>`).join('');
   const crack = `M${m[0].toFixed(1)} ${(top + 2).toFixed(1)}l4 ${((bot - top) * .3).toFixed(1)}-6 ${((bot - top) * .3).toFixed(1)}l5 ${((bot - top) * .3).toFixed(1)}`;
   const el = document.createElement('div'); el.className = 'bs'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Mezar kırıldı');
-  el.innerHTML = `<div class="bs-moon"></div><div class="bs-in"><p class="bs-top">${esc(dirilttin(p.title))}</p><svg class="bs-art" viewBox="-40 62 200 116" aria-hidden="true"><ellipse class="bs-halo" cx="60" cy="112" rx="46" ry="46" fill="#c9b8ff"/><g fill="${side}" stroke="#3b2f4a" stroke-opacity=".25" stroke-width="2">${pile}</g><g class="bs-last" style="--dy:${(158 - m[1]).toFixed(1)}px"><path d="${polyD(c)}" fill="${col}" stroke="#3b2f4a" stroke-opacity=".35" stroke-width="1.2"/><path class="bs-crk" d="${crack}" fill="none" stroke="#3b2f4a" stroke-opacity=".6" stroke-width="1.6" stroke-linecap="round"/></g><g class="bs-dust"><circle cx="${m[0].toFixed(0)}" cy="160" r="14" fill="#d9ceff" opacity=".5"/><circle cx="${(m[0] + 22).toFixed(0)}" cy="158" r="10" fill="#d9ceff" opacity=".45"/></g><rect x="0" y="150" width="120" height="6" rx="2" fill="#a9a9a9"/><g transform="translate(0 40)"><g class="bs-ghost"><g class="bs-drift"><g class="bs-sway">${GHOST}</g></g></g></g></svg><p class="bs-mc">${STAR}DİRİLİŞ TAMAMLANDI${STAR}</p><p class="bs-t">${need(p)} görev gününü tamamladın. Mezar kırıldı, iş artık özgür.<br>Kırdığın mezar taşı: ${total}</p><p class="bs-q">“Sonunda çıktım! Teşekkürler.”</p><div class="bs-btn"><button type="button" class="cta" data-bs="share">Paylaş</button><button type="button" class="seemore" data-bs="again">Tekrar izle</button><button type="button" class="seemore" data-bs="close">Kapat</button></div></div>`;
+  el.innerHTML = `<div class="bs-moon"></div><div class="bs-in"><p class="bs-top">${esc(dirilttin(p.title))}</p><svg class="bs-art" viewBox="-40 62 200 116" aria-hidden="true"><ellipse class="bs-halo" cx="60" cy="112" rx="46" ry="46" fill="#c9b8ff"/><g fill="${side}" stroke="#3b2f4a" stroke-opacity=".25" stroke-width="2">${pile}</g><g class="bs-last" style="--dy:${(158 - m[1]).toFixed(1)}px"><path d="${polyD(c)}" fill="${col}" stroke="#3b2f4a" stroke-opacity=".35" stroke-width="1.2"/><path class="bs-crk" d="${crack}" fill="none" stroke="#3b2f4a" stroke-opacity=".6" stroke-width="1.6" stroke-linecap="round"/></g><g class="bs-dust"><circle cx="${m[0].toFixed(0)}" cy="160" r="14" fill="#d9ceff" opacity=".5"/><circle cx="${(m[0] + 22).toFixed(0)}" cy="158" r="10" fill="#d9ceff" opacity=".45"/></g><rect x="0" y="150" width="120" height="6" rx="2" fill="#a9a9a9"/><g transform="translate(0 40)"><g class="bs-ghost"><g class="bs-drift"><g class="bs-sway">${GHOST}</g></g></g></g></svg><p class="bs-mc">${STAR}DİRİLİŞ TAMAMLANDI${STAR}</p><p class="bs-t">${need(p)} görev gününü tamamladın. Mezar kırıldı, iş artık özgür.<br>Kırdığın mezar taşı: ${total}${odul ? '<br>' + odul + ' mum hakkı kazandın.' : ''}</p><p class="bs-q">“Sonunda çıktım! Teşekkürler.”</p><div class="bs-btn"><button type="button" class="cta" data-bs="share">Paylaş</button><button type="button" class="seemore" data-bs="again">Tekrar izle</button><button type="button" class="seemore" data-bs="close">Kapat</button></div></div>`;
   const last = document.activeElement, close = () => { el.remove(); document.body.style.overflow = ''; document.removeEventListener('keydown', esc1); if (PLANS.some(q => q.id === p.id)) { $('hayaletler').scrollIntoView({ block: 'start' }); $('ghosts').querySelector('[data-ghost="' + p.id + '"]')?.focus({ preventScroll: true }); } else if (last) last.focus(); };
   const esc1 = e => { if (e.key === 'Escape') close(); };
-  el.addEventListener('click', e => { const b = e.target.closest('[data-bs]'); if (!b) return; if (b.dataset.bs === 'again') { document.removeEventListener('keydown', esc1); breakScene(p, total); return; } close(); if (b.dataset.bs === 'share') shareRevival(p); });
+  el.addEventListener('click', e => { const b = e.target.closest('[data-bs]'); if (!b) return; if (b.dataset.bs === 'again') { document.removeEventListener('keydown', esc1); breakScene(p, total, odul); return; } close(); if (b.dataset.bs === 'share') shareRevival(p); });
   document.addEventListener('keydown', esc1); document.body.appendChild(el); document.body.style.overflow = 'hidden'; setTimeout(() => el.querySelector('[data-bs=share]').focus({ preventScroll: true }), 6900);
 }
-function celebrate(p, total) { breakScene(p, total); }
+function celebrate(p, total, odul) { breakScene(p, total, odul); }
 $('mine').addEventListener('click', async e => {
   const sh = e.target.closest('[data-gshare]'); if (sh) { const g = MINE.find(x => x.id === sh.dataset.gshare); if (g) shareGrave(g); return; }
   const del = e.target.closest('[data-gdel]');
@@ -1085,10 +1090,14 @@ $('plans').addEventListener('click', async e => {
     if (o === 'abandon-ask') { li.querySelector('.aconf').hidden = false; li.querySelector('.gedit').hidden = true; li.querySelector('.rmd').hidden = true; return; }
     if (o === 'abandon-no') { li.querySelector('.aconf').hidden = true; return; }
     try {
-      if (o === 'goal') { await api('/api/revivals/' + encodeURIComponent(id) + '/goal', { goal: Number(op.dataset.goal) }); toast('Hedefin güncellendi. Yaptığın günler yerinde.'); }
+      let kirilan = null;
+      if (o === 'goal') { kirilan = await api('/api/revivals/' + encodeURIComponent(id) + '/goal', { goal: Number(op.dataset.goal) }); toast('Hedefin güncellendi. Yaptığın günler yerinde.'); }
       if (o === 'wake') { await api('/api/revivals/' + encodeURIComponent(id) + '/wake', {}); toast('Uyandın. Kaldığın yerden devam.'); }
       if (o === 'abandon') { await api('/api/revivals/' + encodeURIComponent(id) + '/abandon', {}); if(focusId===id){focusId=null;resetClock();} toast('Plan bırakıldı. Mezar yerinde; istediğin zaman yeniden diriltebilirsin.'); refresh(); }
       await loadPlans(); loadAnalytics();
+      if (kirilan && kirilan.me) setBal(kirilan.me.candles);
+      const p = kirilan && kirilan.brokenAt && PLANS.find(x => x.id === id);
+      if (p && !seenMs(id + ':kirildi')) celebrate(p, PLANS.filter(freed).length, kirilan.me && kirilan.me.odul);
     } catch (err) { toast(err.message); }
     return;
   }
@@ -1099,11 +1108,12 @@ $('plans').addEventListener('click', async e => {
   try {
     const x = await api('/api/revivals/' + encodeURIComponent(b.dataset.plan) + '/day', { day: b.dataset.day, b: !!b.dataset.b });
     const on = x.days.includes(b.dataset.day);
+    if (x.me) setBal(x.me.candles);
     await loadPlans(); loadAnalytics();
     const now = PLANS.find(y => y.id === b.dataset.plan);
     if (!on) { toast('Sorun değil, yarın yeniden denersin.'); return; }
     const was = before ? brokenN(before) : 0, n = now ? brokenN(now) : 0, cross = m => was < m && n >= m;
-    if (now && before && !before.brokenAt && now.brokenAt && !seenMs(now.id + ':kirildi')) { celebrate(now, PLANS.filter(q => brokenN(q) >= PIECES).length); return; }
+    if (now && before && !before.brokenAt && now.brokenAt && !seenMs(now.id + ':kirildi')) { celebrate(now, PLANS.filter(q => brokenN(q) >= PIECES).length, x.me && x.me.odul); return; }
     const ms = MILESTONES.find(m => cross(m[0]) && !seenMs(now.id + ':' + m[0]));
     if (now && ms) { milestone(n + ' / 21', ms[1], ms[2]); return; }
     if (before && now && !progress(before).cur.ok && progress(now).cur.ok && !seenMs(now.id + ':hafta:' + weeks(now).length)) { const c = progress(now).cur; milestone(c.n + ' gün', 'Haftalık hedefini tutturdun', 'Bu hafta ' + c.n + ' gün çalıştın. Kendine verdiğin sözü tuttun.'); return; }
@@ -1135,7 +1145,7 @@ function openModal(id) {
     if (!gb) { $('rvErr').textContent = 'Haftada kaç gün yapabileceğini seç.'; $('rvGoals').querySelector('button').focus(); return; }
     const city = $('rvCity') ? $('rvCity').value : '';
     if (city) try { localStorage.setItem('mezarlik-sehir', city); } catch (e) {}
-    try { const rv = await api('/api/graves/' + encodeURIComponent(id) + '/revive', { step: $('rvStep').value, planB: $('rvB') ? $('rvB').value : '', city, goal: Number(gb.dataset.goal) }); if (rv.me) setBal(rv.me.candles); toast((rv.me && rv.me.odul ? 'Yeniden başladın ve 3 mum hakkı kazandın.' : 'Yeniden başladın. Bu taşın mum ödülünü daha önce almıştın.') + ' Planından takvimine hatırlatma da ekleyebilirsin.'); closeModal(); refresh(); showTab('planlar'); }
+    try { const rv = await api('/api/graves/' + encodeURIComponent(id) + '/revive', { step: $('rvStep').value, planB: $('rvB') ? $('rvB').value : '', city, goal: Number(gb.dataset.goal) }); if (rv.me) setBal(rv.me.candles); toast('Yeniden başladın. Planından takvimine hatırlatma da ekleyebilirsin.'); closeModal(); refresh(); showTab('planlar'); }
     catch (e) { toast(e.message); }
   }); $('modal').hidden = false; document.body.style.overflow = 'hidden'; $('mClose').focus();
 }
@@ -1166,17 +1176,18 @@ try { localStorage.removeItem('mezarlik-ad'); } catch (e) {}
 
 $('gom').addEventListener('submit', async e => {
   e.preventDefault(); $('fErr').textContent = '';
-  const body = { title: $('fTitle').value, cat: $('fCat').value, catOther: $('fCatOther').value, cause: $('fCause').value, born: $('fBorn').value, died: $('fDied').value, epitaph: $('fEpi').value, by: $('fBy').value, lesson: $('fLes').value, kind: document.querySelector('input[name=kind]:checked').value };
+  const body = { title: $('fTitle').value, cat: $('fCat').value, catOther: $('fCatOther').value, cause: $('fCause').value, causeOther: $('fCauseOther').value, born: $('fBorn').value, died: $('fDied').value, epitaph: $('fEpi').value, by: $('fBy').value, lesson: $('fLes').value, kind: document.querySelector('input[name=kind]:checked').value };
   if (body.title.trim().length < 2) { $('fErr').textContent = 'Neyi gömdüğünü yaz.'; $('fTitle').focus(); return; }
   if (body.cat === 'Diğer' && body.catOther.trim().length < 2) { $('fErr').textContent = 'Kategorini yaz ya da listeden seç.'; $('fCatOther').focus(); return; }
+  if (body.cause === 'Diğer' && body.causeOther.trim().length < 2) { $('fErr').textContent = 'Sebebini yaz ya da listeden seç.'; $('fCauseOther').focus(); return; }
   $('fBtn').disabled = true; $('fBtn').textContent = 'Toprak atılıyor…';
   try {
     const made = await api('/api/graves', body);
     if (made.me) setBal(made.me.candles);
     myLast = made.id;
-    $('fBy').value = ''; $('fCatOther').value = ''; $('fTitle').value = ''; $('fEpi').value = ''; $('fBorn').value = ''; $('fLes').value = ''; $('cLes').textContent = '0/120'; $('cTitle').textContent = '0/60'; $('cEpi').textContent = '0/120';
+    $('fBy').value = ''; $('fCatOther').value = ''; $('fCauseOther').value = ''; $('fTitle').value = ''; $('fEpi').value = ''; $('fBorn').value = ''; $('fLes').value = ''; $('cLes').textContent = '0/120'; $('cTitle').textContent = '0/60'; $('cEpi').textContent = '0/120';
     sort = 'new'; document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', x.dataset.sort === 'new' ? 'true' : 'false'));
-    $('tCat').value = ''; $('tQ').value = ''; $('burial').close(); $('gom').reset(); $('fCatOther').hidden = true; $('fDied').value=turkeyDay(Date.now());
+    $('tCat').value = ''; $('tQ').value = ''; $('burial').close(); $('gom').reset(); $('fCatOther').hidden = $('fCauseOther').hidden = true; $('fDied').value=turkeyDay(Date.now());
     graves.unshift(made); render(); loadGraves(); loadStats(); loadMine(); loadAnalytics();
     showTab('taslar');
     toast('Yarım kalanı kabul etmek cesaret ister. Hazır olunca mezar taşına dokunup diriltebilirsin.');
@@ -1213,7 +1224,7 @@ api('/api/meta').then(m => {
   $('fCat').innerHTML = opts(m.cats); $('fCause').innerHTML = opts(m.causes); $('tCat').innerHTML += opts(m.cats);
   CITIES = m.cities || [];
 }).catch(() => {});
-$('fCat').addEventListener('change', () => { const o = $('fCat').value === 'Diğer'; $('fCatOther').hidden = !o; if (o) $('fCatOther').focus(); });
+for (const k of ['fCat', 'fCause']) $(k).addEventListener('change', () => { const o = $(k).value === 'Diğer'; $(k + 'Other').hidden = !o; if (o) $(k + 'Other').focus(); });
 const TAB_OF = { anasayfa:'gom', gom:'gom', taslar:'gom', buyuk:'gom', planlar:'planlar', hayaletler:'planlar', analiz:'analiz', disiplin:'disiplin' };
 const links = [...document.querySelectorAll('.sections [data-tab]')];
 const mast = document.querySelector('.mast');
@@ -1464,10 +1475,11 @@ $('runTimer').onclick=async()=>{
   if(!remaining){
     $('runTimer').disabled=true;
     try {
-      await api('/api/revivals/'+encodeURIComponent(focusId)+'/day',{day:new Date().toLocaleDateString('en-CA',{timeZone:'Europe/Istanbul'}),mark:true});
+      const x=await api('/api/revivals/'+encodeURIComponent(focusId)+'/day',{day:new Date().toLocaleDateString('en-CA',{timeZone:'Europe/Istanbul'}),mark:true});
+      if(x.me)setBal(x.me.candles);
       const id=focusId;focusId=null;resetClock();$('clockBox').close();showTab('planlar');await loadPlans();loadAnalytics();
       const now=PLANS.find(x=>x.id===id);
-      if(now&&freed(now)&&!seenMs(id+':kirildi'))celebrate(now,PLANS.filter(freed).length);
+      if(now&&freed(now)&&!seenMs(id+':kirildi'))celebrate(now,PLANS.filter(freed).length,x.me&&x.me.odul);
       else toast('Bugün planına işlendi. Küçük bir adım daha!');
     }catch(e){$('focusNote').textContent=e.message;}
     finally{$('runTimer').disabled=false;}

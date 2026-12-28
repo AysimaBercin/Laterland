@@ -1,4 +1,4 @@
-const { test, before, after } = require('node:test');
+const { test, before, after, mock } = require('node:test');
 const assert = require('node:assert/strict');
 const { sunucu } = require('./ortam');
 let url, server;
@@ -32,7 +32,7 @@ test('Gömme, mum, çiçek, diriltme, gün kaydı ve topluluk analizi',async()=>
   const path='graves/'+g.id+'/revive';
   const body={step:'Bugün beş dakika yürü',goal:3};
   const plan=await api(path,body,201);
-  assert.equal(plan.me.candles,3);
+  assert.equal(plan.me.candles,0);
   await api(path,body,409);
   const dayPath='revivals/'+plan.id+'/day';
   await api(dayPath,{day:today},404,'demo-kisi-2');
@@ -98,18 +98,40 @@ test('Aynı bağlantıdan uydurma kimliklerle taş gizletilemez', async () => {
   for (let i = 0; i < 5; i++) assert.equal((await api('graves/' + g.id + '/bildir', {}, 200, 'uydurma-6-' + i, '2001:db8:1:2::' + (i + 1))).hidden, false);
   assert.ok((await api('graves')).some(x => x.id === g.id));
 });
-test('Aynı taşı bırakıp yeniden diriltmek ikinci kez mum kazandırmaz', async () => {
+// Planı haftada bir gün hedefiyle, saati haftalarca ileri alarak taş kırılana kadar yürütür.
+async function kir(tas, v, ip, extra) {
+  const p = await api('graves/' + tas + '/revive', { step: 'Beş dakika yürü', goal: 1 }, 201, v, ip, extra), oncesi = [], simdi = Date.now();
+  let son;
+  try {
+    for (let i = 0; i < 3; i++) {
+      mock.timers.enable({ apis: ['Date'], now: simdi + i * 7 * 864e5 });
+      const day = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Istanbul' });
+      son = await api('revivals/' + p.id + '/day', { day, mark: true }, 200, v, ip, extra);
+      if (i < 2) oncesi.push(son.me);
+      mock.timers.reset();
+    }
+  } finally { mock.timers.reset(); }
+  assert.ok(son.brokenAt);
+  return { id: p.id, oncesi, son };
+}
+test('Diriltip bırakmak mum kazandırmaz, 3 mum taş kırılınca bir kez verilir', async () => {
   const ip = '198.51.100.13', v = 'mum-ciftcisi', g = await api('graves', { ...grave, title: 'Mum tarlası' }, 201, v, ip);
-  const mumlar = [];
   for (let i = 0; i < 3; i++) {
     const p = await api('graves/' + g.id + '/revive', { step: 'Beş dakika yürü', goal: 1 }, 201, v, ip);
-    mumlar.push([p.me.candles, p.me.odul]);
+    assert.equal(p.me.candles, 1);
     await api('revivals/' + p.id + '/abandon', {}, 200, v, ip);
   }
-  assert.deepEqual(mumlar, [[4, 3], [4, 0], [4, 0]]);
+  const ilk = await kir(g.id, v, ip);
+  assert.deepEqual(ilk.oncesi, [undefined, undefined]);
+  assert.deepEqual([ilk.son.me.candles, ilk.son.me.odul], [4, 3]);
+  // Aynı günü yeniden göndermek ya da taşı baştan kırmak ödülü tekrarlamaz.
+  assert.equal((await api('revivals/' + ilk.id + '/day', { day: ilk.son.days[0], mark: true }, 200, v, ip)).me.odul, 0);
+  await api('revivals/' + ilk.id + '/abandon', {}, 200, v, ip);
+  const ikinci = await kir(g.id, v, ip);
+  assert.deepEqual([ikinci.son.me.candles, ikinci.son.me.odul], [4, 0]);
 });
 test('Çiçek ve "ben de" bir kişiden bir kez sayılır, aynı anda gelen isteklerde bile', async () => {
-  const ip = '198.51.100.14', g = await api('graves', { ...grave, title: 'Çiçekli taş' }, 201, 'cicekci-1', ip);
+  const ip = '198.51.100.14', g = await api('graves', { ...grave, title: 'Çiçekli taş' }, 201, 'cicekli-sahip', ip);
   for (const k of ['flower', 'metoo']) {
     const gonder = v => fetch(url + '/api/graves/' + g.id + '/' + k, { method: 'POST', body: '{}', headers: { 'X-Visitor': v, 'CF-Connecting-IP': ip } }).then(r => r.status);
     const kodlar = await Promise.all(Array.from({ length: 5 }, () => gonder('cicekci-1')));
@@ -148,7 +170,7 @@ async function hesapIstegi(yol, govde, { durum = 200, kisi = 'misafir-kisi', ip 
 }
 test('Hesap açınca misafirin taşları, planları ve mumları hesaba geçer; başka cihazdan girince görünür', async () => {
   const g = await api('graves', grave, 201, 'uye-telefon', '198.51.100.41');
-  await api('graves/' + g.id + '/revive', { step: 'Beş dakika', goal: 3 }, 201, 'uye-telefon', '198.51.100.41');
+  await kir(g.id, 'uye-telefon', '198.51.100.41');
   const h = await hesapIstegi('hesap/ac', { ad: 'Ayse_1', sifre: 'uzun bir şifre', aktar: true }, { durum: 201, kisi: 'uye-telefon' });
   assert.deepEqual([h.veri.hesap, h.veri.candles], ['ayse_1', 4]);
   assert.match(h.satir, /HttpOnly; SameSite=Lax; Max-Age=\d+; Secure/);
@@ -166,8 +188,8 @@ test('Girişte misafir kayıtları yalnız istenirse taşınır ve ödül iki ke
   const g = await api('graves', grave, 201, 'aktar-baska', '198.51.100.42');
   const uye = await hesapIstegi('hesap/ac', { ad: 'aktaran', sifre: 'dokuz sekiz yedi' }, { durum: 201, kisi: 'aktar-misafir' });
   assert.equal(uye.veri.candles, 1);
-  await hesapIstegi('graves/' + g.id + '/revive', { step: 'Üye planı', goal: 3 }, { durum: 201, cerez: uye.cerez });
-  await api('graves/' + g.id + '/revive', { step: 'Misafir planı', goal: 3 }, 201, 'aktar-misafir', '198.51.100.42');
+  await kir(g.id, 'uye-tarayicisi', '198.51.100.42', { Cookie: uye.cerez });
+  await kir(g.id, 'aktar-misafir', '198.51.100.42');
   const bilgi = { ad: 'aktaran', sifre: 'dokuz sekiz yedi' };
   assert.equal((await hesapIstegi('hesap/gir', bilgi, { kisi: 'aktar-misafir' })).veri.candles, 4);
   assert.equal((await api('mine', null, 200, 'aktar-misafir')).revivals.length, 1);
@@ -216,4 +238,56 @@ test('Şifre değişince diğer cihazlar çıkar; hesap silinince taş kalır, p
   const kalan = (await api('graves')).find(x => x.id === g.id);
   assert.equal(kalan.revived, 0);
   await hesapIstegi('hesap/sifre', { sifre: 'x', yeni: 'başka bir şifre' }, { durum: 401, ip });
+});
+test('Ölüm sebebinde "Diğer" seçilince yazılan sebep kaydedilir, denetlenir ve analize girer',async()=>{
+  const kisi='demo-kisi-sebep', ip='198.51.100.77', diger={...grave,cause:'Diğer'};
+  const g=await api('graves',{...diger,causeOther:'  Havalar çok soğuktu '},201,kisi,ip);
+  assert.equal(g.cause,'Havalar çok soğuktu');
+  assert.ok((await api('analytics?days=0')).causes.some(x=>x.name==='Havalar çok soğuktu'));
+  assert.equal((await api('graves',{...diger},201,kisi,ip)).cause,'Diğer');
+  assert.equal((await api('graves',{...grave,causeOther:'Yok sayılır'},201,kisi,ip)).cause,grave.cause);
+  await api('graves',{...diger,causeOther:'www.reklam.com'},400,kisi,ip);
+  await api('graves',{...grave,cause:'Listede olmayan'},400,kisi,ip);
+});
+test('Bırakılan plan sayılara ve hayaletlere girmez, gizlenen taş analizde görünmez', async () => {
+  const v = 'sayim-kisi', ip = '198.51.100.80', once = [(await api('stats')).revived, (await api('analytics?days=0')).revive.total];
+  const g = await api('graves', { ...grave, title: 'Bırakılan iş' }, 201, v, ip), bul = async () => (await api('graves')).find(x => x.id === g.id);
+  const k = await kir(g.id, v, ip);
+  assert.deepEqual([(await bul()).revived, (await bul()).revived_broken], [1, 1]);
+  await api('revivals/' + k.id + '/abandon', {}, 200, v, ip);
+  assert.deepEqual([(await bul()).revived, (await bul()).revived_broken], [0, 0]);
+  assert.deepEqual([(await api('stats')).revived, (await api('analytics?days=0')).revive.total], once);
+  const gizli = await api('graves', { ...grave, cause: 'Diğer', causeOther: 'gizlenecek sebep' }, 201, v, ip), toplam = (await api('stats')).graves;
+  const sebepler = async () => (await api('analytics?days=0')).causes.map(x => x.name);
+  assert.ok((await sebepler()).includes('Gizlenecek sebep'));
+  for (const n of [1, 2, 3]) await api('graves/' + gizli.id + '/bildir', {}, 200, 'gizleyen-' + n, '192.0.2.8' + n);
+  assert.ok(!(await sebepler()).includes('Gizlenecek sebep'));
+  assert.equal((await api('stats')).graves, toplam - 1);
+});
+test('Hedef küçültülünce işaretli günler yetiyorsa taş kırılır ve ödül gelir', async () => {
+  const v = 'hedef-kisi', ip = '198.51.100.81', g = await api('graves', { ...grave, title: 'Büyük hedef' }, 201, v, ip);
+  const p = await api('graves/' + g.id + '/revive', { step: 'Beş dakika yürü', goal: 5 }, 201, v, ip), simdi = Date.now();
+  try {
+    for (let i = 0; i < 3; i++) {
+      mock.timers.enable({ apis: ['Date'], now: simdi + i * 7 * 864e5 });
+      assert.equal((await api('revivals/' + p.id + '/day', { day: new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Istanbul' }), mark: true }, 200, v, ip)).brokenAt, null);
+      if (i < 2) mock.timers.reset();
+    }
+    const x = await api('revivals/' + p.id + '/goal', { goal: 1 }, 200, v, ip);
+    assert.ok(x.brokenAt);
+    assert.deepEqual([x.me.candles, x.me.odul], [4, 3]);
+  } finally { mock.timers.reset(); }
+});
+test('Elle yazılan sebep listedekiyle aynıysa ayrı satır olmaz; 20\'den fazla taş da listelenir', async () => {
+  const v = 'cok-tas-kisi';
+  assert.equal((await api('graves', { ...grave, cause: 'Diğer', causeOther: 'motivasyon KAYBI' }, 201, v, '198.51.100.82')).cause, 'Motivasyon kaybı');
+  assert.equal((await api('graves', { ...grave, cat: 'Diğer', catOther: 'iş' }, 201, v, '198.51.100.82')).cat, 'İş');
+  for (let i = 0; i < 21; i++) await api('graves', { ...grave, title: 'Taş ' + i }, 201, v, '198.51.100.82');
+  assert.equal((await api('mine', null, 200, v)).graves.length, 23);
+});
+test('Kişi kendi taşına "Ben de" diyemez, başkası diyebilir', async () => {
+  const g = await api('graves', { ...grave, title: 'Kendi taşım' }, 201, 'bende-sahip', '198.51.100.83');
+  await api('graves/' + g.id + '/metoo', {}, 403, 'bende-sahip', '198.51.100.83');
+  assert.equal((await api('graves/' + g.id + '/flower', {}, 200, 'bende-sahip', '198.51.100.83')).metoo, 0);
+  assert.equal((await api('graves/' + g.id + '/metoo', {}, 200, 'bende-baska', '198.51.100.84')).metoo, 1);
 });

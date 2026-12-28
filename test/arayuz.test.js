@@ -69,9 +69,11 @@ test('Taşı kırılan işin gün kutuları kalkar, hayaleti buluşma yerine ge�
 test('Son gün işaretlenince kırılma sahnesi açılır, kapanınca buluşma yerine inilir', { skip }, async () => {
   const p = plan('c', 'Koşu', false); p.days = [];
   const s = await planlarla([p]);
-  await s.route('**/api/revivals/c/day', r => { p.days = [bugun()]; p.brokenAt = gun(0); return r.fulfill({ json: p }); });
+  await s.route('**/api/revivals/c/day', r => { p.days = [bugun()]; p.brokenAt = gun(0); return r.fulfill({ json: { ...p, me: { candles: 4, odul: 3 } } }); });
   await s.locator('.day.today').click();
   await s.locator('.bs').waitFor();
+  assert.match(await s.textContent('.bs-t'), /3 mum hakkı kazandın/);
+  assert.equal(await s.textContent('#bal'), '4');
   await s.locator('[data-ghost=c]').waitFor({ state: 'attached' });
   await s.keyboard.press('Escape');
   await s.waitForFunction(() => { const r = document.querySelector('#hayaletler').getBoundingClientRect(); return !document.querySelector('.bs') && r.top < innerHeight / 2; });
@@ -137,4 +139,46 @@ test('Misafir hesap açar, taşı hesaba geçer; çıkınca görünmez, başka c
   }
   assert.deepEqual([...pc.hatalar, ...tel.hatalar], []);
   await pc.context().close(); await tel.context().close();
+});
+test('Kategori ve ölüm sebebinde "Diğer" seçilince yazma alanı açılır', { skip }, async () => {
+  const s = await tarayici.newPage({ viewport: { width: 390, height: 844 } });
+  await s.goto(url);
+  await s.click('.heroActions [data-bury]');
+  await s.fill('#fTitle', 'Bahçe işleri');
+  for (const k of ['#fCat', '#fCause']) {
+    assert.equal(await s.isVisible(k + 'Other'), false);
+    await s.selectOption(k, 'Diğer');
+    assert.equal(await s.isVisible(k + 'Other'), true);
+  }
+  await s.fill('#fCatOther', 'Bahçe');
+  await s.click('#fBtn');
+  assert.equal(await s.textContent('#fErr'), 'Sebebini yaz ya da listeden seç.');
+  await s.fill('#fCauseOther', 'Toprak donmuştu, kürek de kırılmıştı');
+  await s.click('#fBtn');
+  await s.locator('.stoneCause', { hasText: 'Toprak donmuştu, kürek de kırılmıştı' }).waitFor();
+  assert.equal(await s.isVisible('#fCauseOther'), false);
+  await s.close();
+});
+test('Hedefi küçültmek taşı kırarsa sahne açılır ve mumlar güncellenir', { skip }, async () => {
+  const p = plan('h', 'Resim', false); p.goal = 5;
+  const s = await planlarla([p]);
+  await s.route('**/api/revivals/h/goal', r => { p.goal = 1; p.brokenAt = gun(0); return r.fulfill({ json: { ...p, me: { candles: 4, odul: 3 } } }); });
+  await s.click('[data-op=goal-open]');
+  await s.click('[data-op=goal][data-goal="1"]');
+  await s.locator('.bs').waitFor();
+  assert.equal(await s.textContent('#bal'), '4');
+  await s.close();
+});
+test('Kendi taşında "Ben de" kapalı görünür, basınca sayı artmaz', { skip }, async () => {
+  const s = await tarayici.newPage({ viewport: { width: 390, height: 844 } });
+  await s.goto(url);
+  await s.click('.heroActions [data-bury]');
+  await s.fill('#fTitle', 'Kendi taşım');
+  await s.click('#fBtn');
+  const b = s.locator('.gardenStone', { hasText: 'Kendi taşım' }).locator('[data-k=metoo][aria-disabled=true]');
+  await b.waitFor();
+  await b.click({ force: true });
+  await s.locator('#toast', { hasText: 'Bu senin taşın' }).waitFor();
+  assert.equal((await b.textContent()).trim(), '0');
+  await s.close();
 });

@@ -9,7 +9,7 @@ const PORT = process.env.PORT || 3000;
 const CATS = ['Spor', 'Dil öğrenme', 'Yan proje', 'Diyet', 'Kitap', 'Ders', 'Hobi', 'Diğer'];
 const CAUSES = ['Yarın başlarım', 'Hedef çok büyüktü', 'Plansız başladım', 'Sonuç alamadım', 'Motivasyon kaybı', 'Telefon ve diziler', 'Sınav haftası', 'Mükemmeliyetçilik', 'Başka işe geçtim', 'Diğer'];
 const KINDS = ['abandoned', 'failed'];
-const REVIVE_REWARD = 3;
+const BREAK_REWARD = 3;
 const REPORT_HIDE = 3; // 3 farklı ziyaretçi bildirince taş listeden gizlenir (silinmez)
 const DEFAULT_EPITAPH = 'Bir gün başlanacaktı.';
 const REACTIONS = { candle: 'candles', flower: 'flowers', metoo: 'metoo' };
@@ -17,7 +17,7 @@ const CITIES = { 'İstanbul': [41.01, 28.98], 'Ankara': [39.93, 32.86], 'İzmir'
 
 // ---------- Depolama: DATABASE_URL varsa PostgreSQL, yoksa bellek (yerel geliştirme) ----------
 // Hoş geldin mumu ve aynı taşın ödülü iki kez sayılmaz.
-const tasinanMum = (mum, tekrar, yeniHesap) => yeniHesap ? mum - 1 : Math.max(0, mum - 1 - REVIVE_REWARD * tekrar);
+const tasinanMum = (mum, tekrar, yeniHesap) => yeniHesap ? mum - 1 : Math.max(0, mum - 1 - BREAK_REWARD * tekrar);
 let store, salt = crypto.randomBytes(32).toString('hex');
 if (process.env.DATABASE_URL) {
   const { baglan, kur, tuz } = require('./sema');
@@ -50,10 +50,10 @@ if (process.env.DATABASE_URL) {
       let where = '';
       if (cat === 'Diğer') { where = 'WHERE NOT (cat = ANY($1))'; args.push(CATS.filter(c => c !== 'Diğer')); }
       else if (cat) { where = 'WHERE cat = $1'; args.push(cat); }
-      const { rows } = await pool.query(`SELECT g.*, (SELECT count(*) FROM revivals r WHERE r.grave_id = g.id)::int AS revived,
-        (SELECT count(*) FROM revivals r WHERE r.grave_id = g.id AND r.done)::int AS revived_done
+      const { rows } = await pool.query(`SELECT g.*, (SELECT count(*) FROM revivals r WHERE r.grave_id = g.id AND r.status = 'active')::int AS revived,
+        (SELECT count(*) FROM revivals r WHERE r.grave_id = g.id AND r.status = 'active' AND r.done)::int AS revived_done
         FROM graves g ${where ? where.replace('cat', 'g.cat') + ' AND' : 'WHERE'} g.hidden_at IS NULL ORDER BY ${order} LIMIT 500`, args);
-      const rv = await pool.query('SELECT grave_id, days, goal, created_at, broken_at FROM revivals');
+      const rv = await pool.query('SELECT grave_id, days, goal, created_at, broken_at FROM revivals WHERE status = \'active\'');
       const br = {}; rv.rows.forEach(r => { if (r.broken_at || isBroken(parseDays(r.days), r.goal, r.created_at)) br[r.grave_id] = (br[r.grave_id] || 0) + 1; });
       return rows.map(r => ({ ...fromRow(r), revived_broken: br[r.id] || 0 }));
     },
@@ -66,9 +66,10 @@ if (process.env.DATABASE_URL) {
       return fromRow(rows[0]);
     },
     async mine(vid) {
-      const { rows } = await pool.query(`SELECT * FROM graves WHERE owner = $1 ORDER BY created_at DESC LIMIT 20`, [vid]);
+      const { rows } = await pool.query(`SELECT * FROM graves WHERE owner = $1 ORDER BY created_at DESC LIMIT 200`, [vid]);
       return rows.map(fromRow);
     },
+    async sahibiMi(id, vid) { return !!(await pool.query('SELECT 1 FROM graves WHERE id = $1 AND owner = $2', [id, vid])).rows[0]; },
     async removeOwn(id, vid) {
       const c = await pool.connect();
       try {
@@ -178,7 +179,7 @@ if (process.env.DATABASE_URL) {
       return rows[0] ? revRow(rows[0]) : null;
     },
     async myRevivals(vid) {
-      const { rows } = await pool.query(`SELECT r.*, coalesce(g.title, r.title) AS title, coalesce(g.cat, r.cat) AS cat FROM revivals r LEFT JOIN graves g ON g.id = r.grave_id WHERE r.visitor = $1 AND r.status = 'active' ORDER BY r.created_at DESC LIMIT 50`, [vid]);
+      const { rows } = await pool.query(`SELECT r.*, coalesce(g.title, r.title) AS title, coalesce(g.cat, r.cat) AS cat FROM revivals r LEFT JOIN graves g ON g.id = r.grave_id WHERE r.visitor = $1 AND r.status = 'active' ORDER BY r.created_at DESC LIMIT 200`, [vid]);
       return rows.map(revRow);
     },
     async doneRevival(id, vid) {
@@ -198,24 +199,27 @@ if (process.env.DATABASE_URL) {
     async setRevival(id, vid, op, goal) {
       const sql = { goal: 'goal = $3', wake: 'woke_at = now()', abandon: `status = 'abandoned'` }[op];
       const { rows } = await pool.query(`UPDATE revivals SET ${sql} WHERE id = $1 AND visitor = $2 AND status = 'active' RETURNING *`, op === 'goal' ? [id, vid, goal] : [id, vid]);
-      return rows[0] ? revRow(rows[0]) : null;
+      if (op !== 'goal' || !rows[0] || rows[0].broken_at || !isBroken(parseDays(rows[0].days), goal, rows[0].created_at)) return rows[0] ? revRow(rows[0]) : null;
+      // Küçültülen hedefe işaretli günler zaten yetiyorsa taş o anda kırılır.
+      return revRow((await pool.query('UPDATE revivals SET broken_at = now() WHERE id = $1 RETURNING *', [id])).rows[0]);
     },
     async allForAnalytics() {
-      const g = await pool.query('SELECT * FROM graves');
-      const r = await pool.query('SELECT grave_id, done FROM revivals');
+      const g = await pool.query('SELECT * FROM graves WHERE hidden_at IS NULL');
+      const r = await pool.query(`SELECT grave_id, done FROM revivals WHERE status = 'active'`);
       return { graves: g.rows.map(fromRow), revs: r.rows.map(x => ({ graveId: x.grave_id, done: x.done })) };
     },
     async stats() {
-      const { rows } = await pool.query(`SELECT count(*)::int AS graves, (SELECT count(DISTINCT r.grave_id)::int FROM revivals r JOIN graves k ON k.id = r.grave_id) AS revived, coalesce(sum(candles),0)::int AS candles,
-        coalesce(sum(flowers),0)::int AS flowers, coalesce(sum(metoo),0)::int AS metoo FROM graves`);
-      const c = await pool.query(`SELECT cause, count(*)::int AS n FROM graves GROUP BY cause ORDER BY n DESC LIMIT 1`);
-      const k = await pool.query(`SELECT cat, count(*)::int AS n FROM graves GROUP BY cat ORDER BY n DESC LIMIT 1`);
-      const f = await pool.query(`SELECT count(*) FILTER (WHERE kind='failed')::int AS failed, count(*) FILTER (WHERE lesson <> '')::int AS lessons FROM graves`);
+      const { rows } = await pool.query(`SELECT count(*)::int AS graves, (SELECT count(DISTINCT r.grave_id)::int FROM revivals r JOIN graves k ON k.id = r.grave_id WHERE r.status = 'active' AND k.hidden_at IS NULL) AS revived, coalesce(sum(candles),0)::int AS candles,
+        coalesce(sum(flowers),0)::int AS flowers, coalesce(sum(metoo),0)::int AS metoo FROM graves WHERE hidden_at IS NULL`);
+      const c = await pool.query(`SELECT cause, count(*)::int AS n FROM graves WHERE hidden_at IS NULL GROUP BY cause ORDER BY n DESC LIMIT 1`);
+      const k = await pool.query(`SELECT cat, count(*)::int AS n FROM graves WHERE hidden_at IS NULL GROUP BY cat ORDER BY n DESC LIMIT 1`);
+      const f = await pool.query(`SELECT count(*) FILTER (WHERE kind='failed')::int AS failed, count(*) FILTER (WHERE lesson <> '')::int AS lessons FROM graves WHERE hidden_at IS NULL`);
       return { ...rows[0], ...f.rows[0], topCause: c.rows[0] || null, topCat: k.rows[0] || null };
     },
   };
 } else {
   const mem = []; const vis = new Map(); const revs = []; const reacted = new Set(); const rewarded = new Set();
+  const aktif = () => revs.filter(r => r.status === 'active'), gorunen = () => mem.filter(g => !g.hidden);
   const hesaplar = new Map(), oturumlar = new Map();
   function tasi(eski, vid, yeniHesap) {
     let tekrar = 0;
@@ -232,14 +236,14 @@ if (process.env.DATABASE_URL) {
       let r = mem.filter(g => !g.hidden && (!cat || g.cat === cat || (cat === 'Diğer' && !CATS.includes(g.cat))));
       r.sort(sort === 'mourned' ? (a, b) => (b.candles + b.flowers + b.metoo) - (a.candles + a.flowers + a.metoo) || b.createdAt.localeCompare(a.createdAt)
                                 : (a, b) => b.createdAt.localeCompare(a.createdAt));
-      return r.slice(0, 500).map(({ owner, ...g }) => ({ ...g, revived: revs.filter(x => x.graveId === g.id).length, revived_done: revs.filter(x => x.graveId === g.id && x.done).length, revived_broken: revs.filter(x => x.graveId === g.id && (x.brokenAt || isBroken(x.days || [], x.goal, x.createdAt))).length }));
+      return r.slice(0, 500).map(({ owner, ...g }) => ({ ...g, revived: aktif().filter(x => x.graveId === g.id).length, revived_done: aktif().filter(x => x.graveId === g.id && x.done).length, revived_broken: aktif().filter(x => x.graveId === g.id && (x.brokenAt || isBroken(x.days || [], x.goal, x.createdAt))).length }));
     },
     async add(g) {
       const x = { id: crypto.randomUUID(), title: g.title, cat: g.cat, cause: g.cause, epitaph: g.epitaph, born: g.born || null,
         died: g.died || null, by: g.by, kind: g.kind || 'abandoned', lesson: g.lesson || '', candles: g.candles || 0, flowers: g.flowers || 0, metoo: g.metoo || 0, owner: g.owner || null, createdAt: new Date().toISOString() };
       mem.push(x); const { owner, ...out } = x; return out;
     },
-    async mine(vid) { return mem.filter(g => g.owner === vid).reverse().slice(0, 20).map(({ owner, ...g }) => g); },
+    async mine(vid) { return mem.filter(g => g.owner === vid).reverse().slice(0, 200).map(({ owner, ...g }) => g); },
     async oturum(ozet) { const o = oturumlar.get(ozet); return o && o.bitis > Date.now() ? { ...hesaplar.get(o.ad) } : null; },
     async hesapBul(ad) { return hesaplar.get(ad) || null; },
     async hesapAc(ad, ozet, misafir) { if (hesaplar.has(ad)) return null; const h = { ad, ozet, vid: hesap.yeniKimlik() }; hesaplar.set(ad, h); vis.set(h.vid, 1); if (misafir) tasi(misafir, h.vid, true); return h; },
@@ -263,8 +267,9 @@ if (process.env.DATABASE_URL) {
     async myRevivals(vid) { return revs.filter(x => x.visitor === vid && x.status === 'active').reverse().map(x => { const g = mem.find(y => y.id === x.graveId) || x; return { ...revOut(x), title: g.title, cat: g.cat }; }); },
     async doneRevival(id, vid) { const x = revs.find(y => y.id === id && y.visitor === vid); if (!x) return null; x.done = true; return revOut(x); },
     async toggleDay(id, vid, day, b, mark) { const x = revs.find(y => y.id === id && y.visitor === vid && y.status === 'active'); if (!x) return null; if (day < trDate(x.createdAt)) return 'early'; if (mark && (x.days || []).includes(day)) return revOut(x); Object.assign(x, flip(x.days || [], x.bdays || [], day, b)); x.done = x.days.length > 0; if (!x.brokenAt && isBroken(x.days, x.goal, x.createdAt)) x.brokenAt = new Date().toISOString(); return revOut(x); },
-    async setRevival(id, vid, op, goal) { const x = revs.find(y => y.id === id && y.visitor === vid && y.status === 'active'); if (!x) return null; if (op === 'goal') x.goal = goal; if (op === 'wake') x.wokeAt = new Date().toISOString(); if (op === 'abandon') x.status = 'abandoned'; return revOut(x); },
-    async allForAnalytics() { return { graves: mem, revs: revs.map(x => ({ graveId: x.graveId, done: x.done })) }; },
+    async setRevival(id, vid, op, goal) { const x = revs.find(y => y.id === id && y.visitor === vid && y.status === 'active'); if (!x) return null; if (op === 'goal') { x.goal = goal; if (!x.brokenAt && isBroken(x.days || [], goal, x.createdAt)) x.brokenAt = new Date().toISOString(); } if (op === 'wake') x.wokeAt = new Date().toISOString(); if (op === 'abandon') x.status = 'abandoned'; return revOut(x); },
+    async allForAnalytics() { return { graves: gorunen(), revs: aktif().map(x => ({ graveId: x.graveId, done: x.done })) }; },
+    async sahibiMi(id, vid) { return mem.some(g => g.id === id && g.owner === vid); },
     async removeOwn(id, vid) { const i = mem.findIndex(g => g.id === id && g.owner === vid); if (i < 0) return false; const [g] = mem.splice(i, 1); for (let j = revs.length - 1; j >= 0; j--) if (revs[j].graveId === id) { if (revs[j].visitor === vid) revs.splice(j, 1); else Object.assign(revs[j], { title: g.title, cat: g.cat }); } return true; },
     async editOwn(id, vid, f) { const g = mem.find(x => x.id === id && x.owner === vid); if (!g) return null; Object.assign(g, f); const { owner, ...out } = g; return out; },
     async report(id, vid, reason, ipHash) { const g = mem.find(x => x.id === id); if (!g) return null; g.reports = g.reports || new Map(); if (!g.reports.has(vid)) g.reports.set(vid, ipHash); const n = new Set(g.reports.values()).size; if (n >= REPORT_HIDE) g.hidden = true; return { n, hidden: !!g.hidden }; },
@@ -272,9 +277,9 @@ if (process.env.DATABASE_URL) {
     async reward(vid, graveId, n) { const k = vid + ',' + graveId; if (rewarded.has(k)) return { ...await this.me(vid), odul: 0 }; rewarded.add(k); return { ...await this.earn(vid, n), odul: n }; },
     async react(id, col) { const g = mem.find(x => x.id === id); if (!g) return null; g[col]++; const { owner, ...out } = g; return out; },
     async stats() {
-      const sum = k => mem.reduce((s, g) => s + g[k], 0);
+      const mem = gorunen(), sum = k => mem.reduce((s, g) => s + g[k], 0);
       const top = k => { const m = Object.create(null); mem.forEach(g => m[g[k]] = (m[g[k]] || 0) + 1); const e = Object.entries(m).sort((a, b) => b[1] - a[1])[0]; return e ? { [k]: e[0], n: e[1] } : null; };
-      return { revived: new Set(revs.map(r => r.graveId).filter(id => mem.some(g => g.id === id))).size, graves: mem.length, failed: mem.filter(g => g.kind === 'failed').length, lessons: mem.filter(g => g.lesson).length, candles: sum('candles'), flowers: sum('flowers'), metoo: sum('metoo'), topCause: top('cause'), topCat: top('cat') };
+      return { revived: new Set(aktif().map(r => r.graveId).filter(id => mem.some(g => g.id === id))).size, graves: mem.length, failed: mem.filter(g => g.kind === 'failed').length, lessons: mem.filter(g => g.lesson).length, candles: sum('candles'), flowers: sum('flowers'), metoo: sum('metoo'), topCause: top('cause'), topCat: top('cat') };
     },
   };
 }
@@ -436,6 +441,8 @@ function readBody(req) {
   });
 }
 const clean = (v, max) => String(v || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, max);
+// "para" ile "Para" Analiz'de ayrı satır olmasın: ilk harf büyür, listede olan ad listedeki gibi yazılır.
+const kendiMetni = (v, max, liste) => { const s = clean(v, max), k = s.toLocaleLowerCase('tr'); return liste.find(x => x.toLocaleLowerCase('tr') === k) || s.charAt(0).toLocaleUpperCase('tr') + s.slice(1); };
 const isDate = v => v==null || (typeof v==='string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && Number.isFinite(Date.parse(v)) && new Date(v).toISOString().slice(0,10)===v && v>='0001-01-01');
 
 // ---------- Takvim hatırlatması (üyeliksiz: Google Takvim bağlantısı ve .ics dosyası) ----------
@@ -577,13 +584,13 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'POST' && url.pathname === '/api/graves') {
       if (limited(ip)) return send(res, 429, { error: 'Biraz yavaş. Mezarlık kazıcısı yoruldu.' });
       const b = await readBody(req);
-      const catOther = clean(b.catOther, 24);
-      const g = { title: clean(b.title, 60), cat: b.cat === 'Diğer' && catOther.length >= 2 ? catOther : b.cat, cause: b.cause, epitaph: clean(b.epitaph, 120), born: b.born || null, died: b.died || null, by: clean(b.by, 30), kind: KINDS.includes(b.kind) ? b.kind : 'abandoned', lesson: clean(b.lesson, 120), owner: vid };
+      const catOther = kendiMetni(b.catOther, 24, CATS), causeOther = kendiMetni(b.causeOther, 40, CAUSES);
+      const g = { title: clean(b.title, 60), cat: b.cat === 'Diğer' && catOther.length >= 2 ? catOther : b.cat, cause: b.cause === 'Diğer' && causeOther.length >= 2 ? causeOther : b.cause, epitaph: clean(b.epitaph, 120), born: b.born || null, died: b.died || null, by: clean(b.by, 30), kind: KINDS.includes(b.kind) ? b.kind : 'abandoned', lesson: clean(b.lesson, 120), owner: vid };
       if (g.title.length < 2) return send(res, 400, { error: 'Neyi gömdüğünü yaz.' });
       if (g.epitaph.length < 2) g.epitaph = DEFAULT_EPITAPH;
-      if (!CATS.includes(b.cat) || !CAUSES.includes(g.cause)) return send(res, 400, { error: 'Kategori ya da ölüm sebebi geçersiz.' });
+      if (!CATS.includes(b.cat) || !CAUSES.includes(b.cause)) return send(res, 400, { error: 'Kategori ya da ölüm sebebi geçersiz.' });
       if (!isDate(g.born) || !isDate(g.died)) return send(res, 400, { error: 'Tarih biçimi geçersiz.' });
-      const bad = badText(g.title) || badText(g.cat) || badText(g.epitaph) || badText(g.lesson) || badText(g.by);
+      const bad = badText(g.title) || badText(g.cat) || badText(g.cause) || badText(g.epitaph) || badText(g.lesson) || badText(g.by);
       if (bad) return send(res, 400, { error: bad });
       if (g.born > trDate() || g.died > trDate()) return send(res,400,{error:'Gelecekteki bir tarihi seçemezsin.'});
       if (g.born && g.died && g.born > g.died) return send(res, 400, { error: 'Ölüm tarihi doğumdan önce olamaz. Bu kadar da erteleme olmaz.' });
@@ -615,8 +622,7 @@ const server = http.createServer(async (req, res) => {
       const x = await store.revive(rv[1], vid, step, planB, city, goal);
       if (x === 'dup') return send(res, 409, { error: 'Bu işi zaten dirilttin. Diriltme planlarında devam edebilirsin.' });
       if (!x) return send(res, 404, { error: 'Mezar bulunamadı.' });
-      const me = await store.reward(vid, rv[1], REVIVE_REWARD); // bir taşı ilk kez diriltmek 3 mum kazandırır
-      return send(res, 201, { ...x, me });
+      return send(res, 201, { ...x, me: await store.me(vid) });
     }
     const rday = url.pathname.match(/^\/api\/revivals\/([\w-]{1,64})\/day$/);
     if (req.method === 'POST' && rday) {
@@ -628,7 +634,9 @@ const server = http.createServer(async (req, res) => {
       if (back > 6) return send(res, 400, { error: 'Sadece son 7 günü işaretleyebilirsin.' });
       const x = await store.toggleDay(rday[1], vid, b.day, b.b === true, b.mark === true);
       if (x === 'early') return send(res, 400, { error: 'Diriltmeden önceki günleri işaretleyemezsin.' });
-      return x ? send(res, 200, x) : send(res, 404, { error: 'Plan bulunamadı.' });
+      if (!x) return send(res, 404, { error: 'Plan bulunamadı.' });
+      if (x.brokenAt) x.me = await store.reward(vid, x.graveId, BREAK_REWARD); // taş kırılınca, taş başına bir kez
+      return send(res, 200, x);
     }
     const rop = url.pathname.match(/^\/api\/revivals\/([\w-]{1,64})\/(goal|wake|abandon)$/);
     if (req.method === 'POST' && rop) {
@@ -636,7 +644,9 @@ const server = http.createServer(async (req, res) => {
       const b = await readBody(req), goal = [1, 3, 5, 7].includes(b.goal) ? b.goal : 0;
       if (rop[2] === 'goal' && !goal) return send(res, 400, { error: 'Haftalık hedefini seç.' });
       const x = await store.setRevival(rop[1], vid, rop[2], goal);
-      return x ? send(res, 200, x) : send(res, 404, { error: 'Plan bulunamadı.' });
+      if (!x) return send(res, 404, { error: 'Plan bulunamadı.' });
+      if (rop[2] === 'goal' && x.brokenAt) x.me = await store.reward(vid, x.graveId, BREAK_REWARD);
+      return send(res, 200, x);
     }
     // Takvim hatırlatması: plan kimliği (tahmin edilemeyen UUID) yalnızca sahibinde olduğundan bağlantı başlık gerektirmez.
     const rcal = url.pathname.match(/^\/api\/revivals\/([\w-]{1,64})\/(google|takvim\.ics)$/);
@@ -677,10 +687,11 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'POST' && m) {
       if (limited(ip)) return send(res, 429, { error: 'Bu kadar yas fazla. Bir dakika dinlen.' });
       if (!vid) return send(res, 400, { error: 'Ziyaretçi kimliği eksik.' });
+      if (m[2] === 'metoo' && await store.sahibiMi(m[1], vid)) return send(res, 403, { error: 'Bu senin taşın. "Ben de" başkaları için.' });
       let me = null;
       if (m[2] === 'candle') {
         me = await store.spend(vid);
-        if (!me) return send(res, 402, { error: 'Mum hakkın kalmadı. Bir işi ilk kez dirilttiğinde 3 mum kazanırsın.', candles: 0 });
+        if (!me) return send(res, 402, { error: 'Mum hakkın kalmadı. Dirilttiğin bir işin taşını kırınca 3 mum kazanırsın.', candles: 0 });
       }
       const g = m[2] === 'candle' ? await store.react(m[1], 'candles') : await store.reactOnce(m[1], vid, m[2]);
       if (g === 'dup') return send(res, 409, { error: m[2] === 'flower' ? 'Çiçeğin zaten orada.' : 'Zaten "ben de" dedin.' });

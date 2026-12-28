@@ -69,7 +69,7 @@ Ayrı bir şema komutu yok. Sunucu her açılışta `sema.js` içindeki tablolar
 | `revivals` | Diriltme planları: ilk adım, haftalık hedef, işaretlenen günler |
 | `visitors` | Ziyaretçi kimliği ve mum hakkı |
 | `reactions` | Kimin hangi taşa çiçek ya da "Ben de" bıraktığı |
-| `rewards` | Hangi diriltmenin mum ödülü verdiği |
+| `rewards` | Kimin hangi taşın mum ödülünü aldığı (taş kırılınca, bir kez) |
 | `reports` | Uygunsuz içerik bildirimleri |
 | `accounts`, `sessions` | İsteğe bağlı üyelik ve açık oturumlar |
 | `settings` | Sunucunun ürettiği gizli tuz |
@@ -128,7 +128,6 @@ Yükleme var olan kayıtları silmez ya da değiştirmez. Yedek dosyası ziyaret
 | Gizli sekme açan yeni bir ziyaretçi sayılıyor | Üyelik zorunlu değil. Tepkiler bu yolla tekrar verilebilir. |
 | Üye olmayan, tarayıcı verisini silince planına ulaşamıyor | Kimlik yalnız o tarayıcıda duruyor. Üyelik bunu çözüyor. |
 | Küfür filtresi basit | Kelime listesiyle çalışıyor: bazılarını kaçırabilir, masum bir kelimeyi de engelleyebilir. |
-| Gizlenen taşlar toplam sayılara giriyor | Bilinen küçük hata, öncelik verilmedi. |
 | Analiz kesin sonuç değil | Kayıt sayısı az, yalnız ilk eğilimi gösteriyor. |
 
 ## Ekip ve iş bölümü
@@ -153,11 +152,11 @@ Site üyeliksiz çalışır: her tarayıcı rastgele bir kimlik alır. İsteyen 
 ## API
 - `GET /api/graves?sort=new|mourned&cat=...`
 - `POST /api/graves` `{title, cat, cause, epitaph, born, died, by}`
-- `POST /api/graves/:id/candle|flower|metoo` (mum hakkı harcar; çiçek ve "ben de" ücretsizdir, her kişiden bir kez sayılır)
+- `POST /api/graves/:id/candle|flower|metoo` (mum hakkı harcar; çiçek ve "ben de" ücretsizdir, her kişiden bir kez sayılır; kendi taşına "ben de" denemez)
 - `POST /api/graves/:id/sil` ve `/duzenle` `{title, epitaph, lesson}`: yalnızca taşı gömen tarayıcı yapabilir. Silinen taşı dirilten başkalarının planları kalır
 - `POST /api/graves/:id/bildir`: uygunsuz içerik bildirimi; 3 farklı bağlantıdan (IP) bildirilince taş listeden gizlenir (silinmez)
 - `POST /api/hesap/ac` ve `/gir` `{ad, sifre, aktar}`: `aktar: true` misafirken gömülenleri hesaba taşır. `/cik`, `/sifre` `{sifre, yeni}`, `/sil` `{sifre}`
-- `GET /api/stats` toplam iş, en az bir kez diriltilen farklı iş, mum ve çiçek sayılarını döndürür.
+- `GET /api/stats` toplam iş, süren ya da tamamlanan planı olan farklı iş, mum ve çiçek sayılarını döndürür.
 - `GET /api/analytics?days=7` seçili dönemde gömülen işleri ve bu işlerin diriltme planlarını inceler. 0 tüm kayıtları, 7 ve 30 bugünü de içeren son günleri seçer. Haftalık grafik her zaman son 7 günü Türkiye saatine göre gösterir.
 - `POST /api/revivals/:id/day` için `{ "day": "YYYY-MM-DD", "mark": true }` bir günü ikinci kez kaydedince önceki işareti kaldırmaz. Odak sayacı yalnızca açık sayfada çalışır. Takvime kayıt kullanıcı onayıyla yapılır.
 - `GET /api/revivals/:id/google?saat=20:00` → hazır Google Takvim etkinliğine yönlendirir (hedefe göre günler, 3 hafta)

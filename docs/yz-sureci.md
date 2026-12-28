@@ -29,6 +29,7 @@ Görsel tasarımda ChatGPT'yi de kullandım, çünkü görsel konusunda Astra mo
 |---|---|---|
 | Sunum hazırlanırken "dış API kullanılmıyor" dedi | Kod okununca Open-Meteo ve Nager.Date çıktı | Metin düzeltildi, "önce doğrula" kuralı eklendi |
 | Aynı taşı tekrar diriltip sınırsız mum kazanılabiliyordu, testler geçiyordu | Ayrı bir denetim turunda | Ödül taş başına bir kez verildi, test eklendi |
+| İşi diriltip planı hemen bırakınca 3 mum hesapta kalıyordu | Ben siteyi kullanıcı gibi denerken | Ödül diriltince değil, taş kırılınca veriliyor, test eklendi |
 | İlk önerilen yayın yeri ziyaretçilerin veri yazmasına izin vermiyordu | Yayından önceki kontrolde | Render ve PostgreSQL'e geçildi |
 | Doğrudan bağlantıyla açılan başlık menünün altında kalıyordu | Tarayıcıda | Boşluk eklendi |
 

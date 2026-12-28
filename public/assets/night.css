@@ -9,6 +9,7 @@ a{color:var(--moss)}
 button{cursor:pointer}
 button,a{touch-action:manipulation}
 button:disabled{opacity:.6}
+button[data-k][aria-disabled=true]{opacity:.45;cursor:default}
 [hidden]{display:none!important}
 .pix,.lineIcon{display:inline-block;flex:none;width:21px;height:21px;vertical-align:middle}
 .mast{background:#050d1e;border-bottom:1px solid #1b2a43;position:sticky;top:0;z-index:8;padding:0 max(6vw,20px)}

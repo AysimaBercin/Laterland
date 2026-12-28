@@ -159,3 +159,13 @@ test('Kategori ve ölüm sebebinde "Diğer" seçilince yazma alanı açılır', 
   assert.equal(await s.isVisible('#fCauseOther'), false);
   await s.close();
 });
+test('Hedefi küçültmek taşı kırarsa sahne açılır ve mumlar güncellenir', { skip }, async () => {
+  const p = plan('h', 'Resim', false); p.goal = 5;
+  const s = await planlarla([p]);
+  await s.route('**/api/revivals/h/goal', r => { p.goal = 1; p.brokenAt = gun(0); return r.fulfill({ json: { ...p, me: { candles: 4, odul: 3 } } }); });
+  await s.click('[data-op=goal-open]');
+  await s.click('[data-op=goal][data-goal="1"]');
+  await s.locator('.bs').waitFor();
+  assert.equal(await s.textContent('#bal'), '4');
+  await s.close();
+});

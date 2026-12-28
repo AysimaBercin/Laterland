@@ -249,3 +249,39 @@ test('Ölüm sebebinde "Diğer" seçilince yazılan sebep kaydedilir, denetlenir
   await api('graves',{...diger,causeOther:'www.reklam.com'},400,kisi,ip);
   await api('graves',{...grave,cause:'Listede olmayan'},400,kisi,ip);
 });
+test('Bırakılan plan sayılara ve hayaletlere girmez, gizlenen taş analizde görünmez', async () => {
+  const v = 'sayim-kisi', ip = '198.51.100.80', once = [(await api('stats')).revived, (await api('analytics?days=0')).revive.total];
+  const g = await api('graves', { ...grave, title: 'Bırakılan iş' }, 201, v, ip), bul = async () => (await api('graves')).find(x => x.id === g.id);
+  const k = await kir(g.id, v, ip);
+  assert.deepEqual([(await bul()).revived, (await bul()).revived_broken], [1, 1]);
+  await api('revivals/' + k.id + '/abandon', {}, 200, v, ip);
+  assert.deepEqual([(await bul()).revived, (await bul()).revived_broken], [0, 0]);
+  assert.deepEqual([(await api('stats')).revived, (await api('analytics?days=0')).revive.total], once);
+  const gizli = await api('graves', { ...grave, cause: 'Diğer', causeOther: 'gizlenecek sebep' }, 201, v, ip), toplam = (await api('stats')).graves;
+  const sebepler = async () => (await api('analytics?days=0')).causes.map(x => x.name);
+  assert.ok((await sebepler()).includes('Gizlenecek sebep'));
+  for (const n of [1, 2, 3]) await api('graves/' + gizli.id + '/bildir', {}, 200, 'gizleyen-' + n, '192.0.2.8' + n);
+  assert.ok(!(await sebepler()).includes('Gizlenecek sebep'));
+  assert.equal((await api('stats')).graves, toplam - 1);
+});
+test('Hedef küçültülünce işaretli günler yetiyorsa taş kırılır ve ödül gelir', async () => {
+  const v = 'hedef-kisi', ip = '198.51.100.81', g = await api('graves', { ...grave, title: 'Büyük hedef' }, 201, v, ip);
+  const p = await api('graves/' + g.id + '/revive', { step: 'Beş dakika yürü', goal: 5 }, 201, v, ip), simdi = Date.now();
+  try {
+    for (let i = 0; i < 3; i++) {
+      mock.timers.enable({ apis: ['Date'], now: simdi + i * 7 * 864e5 });
+      assert.equal((await api('revivals/' + p.id + '/day', { day: new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Istanbul' }), mark: true }, 200, v, ip)).brokenAt, null);
+      if (i < 2) mock.timers.reset();
+    }
+    const x = await api('revivals/' + p.id + '/goal', { goal: 1 }, 200, v, ip);
+    assert.ok(x.brokenAt);
+    assert.deepEqual([x.me.candles, x.me.odul], [4, 3]);
+  } finally { mock.timers.reset(); }
+});
+test('Elle yazılan sebep listedekiyle aynıysa ayrı satır olmaz; 20\'den fazla taş da listelenir', async () => {
+  const v = 'cok-tas-kisi';
+  assert.equal((await api('graves', { ...grave, cause: 'Diğer', causeOther: 'motivasyon KAYBI' }, 201, v, '198.51.100.82')).cause, 'Motivasyon kaybı');
+  assert.equal((await api('graves', { ...grave, cat: 'Diğer', catOther: 'iş' }, 201, v, '198.51.100.82')).cat, 'İş');
+  for (let i = 0; i < 21; i++) await api('graves', { ...grave, title: 'Taş ' + i }, 201, v, '198.51.100.82');
+  assert.equal((await api('mine', null, 200, v)).graves.length, 23);
+});

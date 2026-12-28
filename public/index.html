@@ -973,7 +973,7 @@ async function loadAnalytics() {
     $('aLife').innerHTML = !a.avgLife.length ? '<p class="ae">Başlangıç ve bırakış tarihi girilen mezarlar burada görünür.</p>' : bars(a.avgLife.map(x => ({ name: x.name, n: x.days, label: x.days ? x.days + ' gün' : 'aynı gün' })), maxL, true);
     const t = Math.max(1, a.total), pf = Math.round(a.kinds.failed / t * 100);
     $('aKind').innerHTML = `<div class="split"><u style="width:${100 - pf}%"></u><s style="width:${pf}%"></s></div><p><b>%${100 - pf}</b> yarım bırakıldı · <b>%${pf}</b> denendi ama sonuç alınamadı</p><p><b>${a.withLesson}</b> mezarda ders çıkarıldı (%${Math.round(a.withLesson / t * 100)})</p><p>Diriltme: <b>${a.revive.total}</b> plan, <b>${a.revive.done}</b> planda en az bir gün çalışıldı (%${a.revive.rate})</p>`;
-    $('aInsight').textContent = a.causes[0] ? 'En sık ölüm sebebi "' + a.causes[0].name + '". ' + (a.avgLife[0] ? 'En kısa ömür ortalaması "' + a.avgLife[0].name + '" kategorisinde: ' + (a.avgLife[0].days ? a.avgLife[0].days + ' gün.' : 'aynı gün bırakılmış.') : '') : '';
+    $('aInsight').textContent = a.causes[0] ? (a.causes[1] && a.causes[1].n === a.causes[0].n ? 'En sık ölüm sebebinde eşitlik var. ' : 'En sık ölüm sebebi "' + a.causes[0].name + '". ') + (a.avgLife[0] ? 'En kısa ömür ortalaması "' + a.avgLife[0].name + '" kategorisinde: ' + (a.avgLife[0].days ? a.avgLife[0].days + ' gün.' : 'aynı gün bırakılmış.') : '') : '';
   } catch (e) { $('aInsight').textContent='Analiz yüklenemedi. Biraz sonra tekrar dene.'; }
 }
 async function loadMine() {
@@ -1085,10 +1085,14 @@ $('plans').addEventListener('click', async e => {
     if (o === 'abandon-ask') { li.querySelector('.aconf').hidden = false; li.querySelector('.gedit').hidden = true; li.querySelector('.rmd').hidden = true; return; }
     if (o === 'abandon-no') { li.querySelector('.aconf').hidden = true; return; }
     try {
-      if (o === 'goal') { await api('/api/revivals/' + encodeURIComponent(id) + '/goal', { goal: Number(op.dataset.goal) }); toast('Hedefin güncellendi. Yaptığın günler yerinde.'); }
+      let kirilan = null;
+      if (o === 'goal') { kirilan = await api('/api/revivals/' + encodeURIComponent(id) + '/goal', { goal: Number(op.dataset.goal) }); toast('Hedefin güncellendi. Yaptığın günler yerinde.'); }
       if (o === 'wake') { await api('/api/revivals/' + encodeURIComponent(id) + '/wake', {}); toast('Uyandın. Kaldığın yerden devam.'); }
       if (o === 'abandon') { await api('/api/revivals/' + encodeURIComponent(id) + '/abandon', {}); if(focusId===id){focusId=null;resetClock();} toast('Plan bırakıldı. Mezar yerinde; istediğin zaman yeniden diriltebilirsin.'); refresh(); }
       await loadPlans(); loadAnalytics();
+      if (kirilan && kirilan.me) setBal(kirilan.me.candles);
+      const p = kirilan && kirilan.brokenAt && PLANS.find(x => x.id === id);
+      if (p && !seenMs(id + ':kirildi')) celebrate(p, PLANS.filter(freed).length, kirilan.me && kirilan.me.odul);
     } catch (err) { toast(err.message); }
     return;
   }
